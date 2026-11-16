@@ -32,15 +32,18 @@ export default function AddToCartButton({
   };
 
   if (variant === "icon") {
+    // Smaller on phones: a half-width card leaves the image about 156px
+    // across, where the full-size badge took a quarter of that width and
+    // sat on the bike (R6 slide 7).
     return (
       <button
         type="button"
         onClick={handleAdd}
         aria-label={`Add ${product.name} to cart`}
         title="Add to cart"
-        className={`flex h-9 w-9 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand-deep ${className}`}
+        className={`flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand-deep sm:h-9 sm:w-9 ${className}`}
       >
-        {added ? <CheckIcon className="h-4 w-4" /> : <CartIcon className="h-[18px] w-[18px]" />}
+        {added ? <CheckIcon className="h-4 w-4" /> : <CartIcon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />}
       </button>
     );
   }

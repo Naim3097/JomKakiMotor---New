@@ -23,6 +23,17 @@ export function ChevronDown({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
+/** Sliders — the compact mobile filter trigger (R6 slide 8) */
+export function FilterIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden>
+      <path d="M3 6h14M3 12h14" strokeLinecap="round" />
+      <circle cx="7.5" cy="6" r="2" fill="currentColor" stroke="none" />
+      <circle cx="13" cy="12" r="2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function ArrowRight({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden>

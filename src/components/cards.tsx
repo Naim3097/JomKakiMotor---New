@@ -39,10 +39,12 @@ export function BikeCard({ bike, isNew = false }: { bike: Motorcycle; isNew?: bo
           sizes="(min-width: 1024px) 25vw, 50vw"
           className="aspect-4/3 w-full rounded-lg transition-transform duration-500 group-hover:scale-[1.02]"
         />
-        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
-          {isNew && <Flag>New</Flag>}
-          {bike.availability === "Pre-Order" && <Flag>Pre-order</Flag>}
-        </div>
+        {/* The cart badge takes the top-left and the flags the top-right.
+            Across all 107 catalogue thumbnails the top-left corner is the
+            emptiest by far — the product covers 3.7% of it against 12.9%
+            top-right and over 22% at the bottom — so the solid orange disc
+            goes where it is least likely to sit on the bike, and the much
+            lighter text flag takes the next-emptiest corner (R6 slide 7). */}
         <AddToCartButton
           product={{
             id: bike.slug,
@@ -52,8 +54,12 @@ export function BikeCard({ bike, isNew = false }: { bike: Motorcycle; isNew?: bo
             href: `/motorcycles/${bike.slug}`,
             monthly: bike.monthly,
           }}
-          className="absolute right-3 top-3"
+          className="absolute left-2.5 top-2.5 sm:left-3 sm:top-3"
         />
+        <div className="absolute right-2.5 top-2.5 flex flex-col items-end gap-1.5 sm:right-3 sm:top-3">
+          {isNew && <Flag>New</Flag>}
+          {bike.availability === "Pre-Order" && <Flag>Pre-order</Flag>}
+        </div>
       </div>
       {/* Card format per R4 slide 7: no selling price — the monthly band is
           the focal figure, then the rule, deposit and T&C note. */}
@@ -111,15 +117,17 @@ export function ProductCard({
           sizes="(min-width: 1024px) 25vw, 50vw"
           className="aspect-square w-full rounded-lg transition-transform duration-500 group-hover:scale-[1.02]"
         />
+        {/* Same corner allocation as BikeCard, so every card on the site
+            carries the badge in the same place (R6 slide 7). */}
+        <AddToCartButton
+          product={{ id: href, name, brand, price, href }}
+          className="absolute left-2.5 top-2.5 sm:left-3 sm:top-3"
+        />
         {isNew && (
-          <div className="absolute left-3 top-3">
+          <div className="absolute right-2.5 top-2.5 sm:right-3 sm:top-3">
             <Flag>New</Flag>
           </div>
         )}
-        <AddToCartButton
-          product={{ id: href, name, brand, price, href }}
-          className="absolute right-3 top-3"
-        />
       </div>
       {/* Same type scale as BikeCard: price > name > meta > *T&C */}
       {/* Bottom-aligned for the same reason as BikeCard — gear names such as
