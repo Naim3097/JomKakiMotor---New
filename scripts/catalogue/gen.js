@@ -52,21 +52,45 @@ function bullets(s) {
   return parts.map((p) => p.replace(/[.\s]+$/, "").trim()).filter(Boolean);
 }
 
-/** One long paragraph → up to two, split at a sentence boundary. */
+/**
+ * One long paragraph → up to two, split at a sentence boundary.
+ *
+ * The dot in "1.5 inches" or "SRT 3.0" is not a sentence end, and `match`
+ * returns only what it matches — so a sentence containing one failed to match
+ * and was DROPPED whole, taking the real sentence before it with it. That is
+ * why the Fork Lay read "…with the authentic PPR Racing CNC Fork Lay. 5
+ * inches." and the Petronas SRT helmet opened mid-word at "0 edition is a
+ * favorite…" (R6 slides 21, 35, 37, 39). Mask those dots while splitting,
+ * keep any tail the matcher could not reach, and bail out rather than lose
+ * text if the matches do not cover the string.
+ */
 function paragraphs(s) {
   s = clean(s);
   if (!s) return [];
-  const sentences = s.match(/[^.!?]+[.!?]+(?:\s|$)/g) || [s];
+  const DOT = "\u0001";
+  const masked = s.replace(/(\d)\.(?=\d)/g, `$1${DOT}`);
+  const sentences = masked.match(/[^.!?]+[.!?]+(?:\s|$)/g) || [];
+  if (!sentences.length || !masked.startsWith(sentences.join(""))) return [s];
+  const tail = masked.slice(sentences.join("").length);
+  if (tail.trim()) sentences.push(tail);
   if (sentences.length < 3) return [s];
+  const unmask = (x) => x.split(DOT).join(".").trim();
   const cut = Math.ceil(sentences.length / 2);
-  return [sentences.slice(0, cut).join("").trim(), sentences.slice(cut).join("").trim()];
+  return [unmask(sentences.slice(0, cut).join("")), unmask(sentences.slice(cut).join(""))];
 }
 
-/** "1. Title: body 2. Title: body Flexible Financing Available: body" */
+/**
+ * "1. Title: body 2. Title: body Flexible Financing Available: body"
+ *
+ * The title after the number may itself start with a digit — "3. 18-Liter
+ * Utility Box", "3. 6-Speed Transmission" — so requiring a capital letter
+ * there silently glued those features onto the previous one's body (R6
+ * slides 15, 17).
+ */
 function featureBlocks(s) {
   s = clean(s);
   const out = [];
-  const segs = s.split(/(?=(?:^|\s)\d+\.\s+[A-Z])|(?=\sFlexible Financing Available:)/).map((x) => x.trim()).filter(Boolean);
+  const segs = s.split(/(?=(?:^|\s)\d+\.\s+[A-Z0-9])|(?=\sFlexible Financing Available:)/).map((x) => x.trim()).filter(Boolean);
   for (let seg of segs) {
     seg = seg.replace(/^\d+\.\s+/, "");
     const i = seg.indexOf(":");
@@ -155,6 +179,84 @@ const IMAGE_FOLDER_OVERRIDE = {
   // sent the real ADV160 folder on 2026-11-10; column B still has the Vario's.
   "honda-adv160": "https://drive.google.com/drive/folders/1aqohaqjR8r5GPSXhlKSNYccZPLi0nB-K",
 };
+
+/**
+ * Raw sheet cells the client has corrected in writing but not in the
+ * workbook. Keyed by slug, then by column letter; the value replaces the
+ * cell before anything is derived from it, so fields computed off the cell
+ * (a bike's `arrival` from its year, say) stay consistent.
+ */
+const CELL_CORRECTIONS = {
+  // R6 slide 11: the row is dated 2025 though its own copy says "LC135 SE
+  // 2026", which kept it out of the Latest Models (2026 - Present) filter.
+  "yamaha-lc135-se": { C: "2026" },
+  // R6 slide 24: "all colours" belongs in the spec table, not on the
+  // compatibility chip.
+  "ppr-cnc-alloy-s5-sport-rim": { E: "• Black (NVX) • Silver (NVX) • Purple (NVX)" },
+};
+
+/**
+ * Wording the client has corrected in writing but not in the workbook,
+ * keyed by slug: ordered [find, replace] pairs applied to every string the
+ * row produces — name, description, feature blocks and specs alike, but
+ * never to an image path. Longest first, since they run in order.
+ * Clear an entry once the sheet carries the fix.
+ */
+const TEXT_CORRECTIONS = {
+  // R6 slide 10 — the row's year is already 2026, only the copy lagged
+  "yamaha-lc135-le": [["LC135 LE 2025", "LC135 LE 2026"]],
+  // R6 slide 12
+  "yamaha-y15zr-se": [["Yamaha Y15 SE", "Yamaha Y15ZR SE"]],
+  // R6 slide 13 — "the" keeps the already-correct product name untouched
+  "yamaha-ego-gear-pro-hybrid": [["the Ego Gear Pro Hybrid", "the Yamaha Ego Gear Pro Hybrid"]],
+  // R6 slide 14
+  "yamaha-xmax-250": [
+    ["the Yamaha XMAX, a", "the Yamaha XMAX 250, a"],
+    ["easily accommodates", "Easily accommodates"],
+  ],
+  // R6 slide 16
+  "honda-adv160": [["the ADV 160 is easier", "the Honda ADV160 is easier"]],
+  // R6 slide 18 — the engine is 183.3cc; only the model name keeps the 200
+  "aveta-nova-200": [
+    ["robust 200cc engine", "robust 183.3cc engine"],
+    ["200cc Performance", "183.3cc Performance"],
+  ],
+  // R6 slide 19
+  "aveta-nova-160": [["160cc chassis", "154cc chassis"]],
+  // R6 slides 9 and 20 — one marque word, no space in the model, 175cc
+  "qjmotor-ax-200s": [
+    ["QJ Motor AX 200S", "QJMotor AX200S"],
+    ["200cc class", "175cc class"],
+    ["AX 200S", "AX200S"],
+  ],
+  // R6 slides 31 and 32 — "Lagenda", and "Limited Edition" in full. The
+  // fitment suffix goes because the compatibility chips already say it.
+  "enkei-legenda-limited-sport-rim-yamaha-y125z-yamaha-y15zr": [
+    ["Legenda Limited Sport Rim (Yamaha Y125Z, Yamaha Y15ZR)", "Lagenda Limited Edition Sport Rim"],
+    ["Legenda Limited Sport Rim", "Lagenda Limited Edition Sport Rim"],
+  ],
+  "enkei-legenda-limited-sport-rim-yamaha-nvx": [
+    ["Legenda Limited Sport Rim (Yamaha NVX)", "Lagenda Limited Edition Sport Rim"],
+    ["Legenda Limited Sport Rim", "Lagenda Limited Edition Sport Rim"],
+  ],
+};
+
+/** Identifiers and paths are data, not copy — never rewrite one. */
+const LITERAL_KEYS = new Set(["slug", "image", "images", "colourImages"]);
+
+/** Apply a slug's TEXT_CORRECTIONS to every string in the built product. */
+function correctText(slug, value, key) {
+  const pairs = TEXT_CORRECTIONS[slug];
+  if (!pairs) return value;
+  const walk = (v, k) => {
+    if (LITERAL_KEYS.has(k)) return v;
+    if (typeof v === "string") return pairs.reduce((acc, [from, to]) => acc.split(from).join(to), v);
+    if (Array.isArray(v)) return v.map((x) => walk(x, k));
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([kk, vv]) => [kk, walk(vv, kk)]));
+    return v;
+  };
+  return walk(value, key);
+}
 
 /** Which product claimed each Drive folder, so a shared one can be flagged */
 const folderOwner = new Map();
@@ -316,7 +418,10 @@ function colourImages(colours, saved, productName) {
 
 /* ---------- motorcycles ---------- */
 const BRAND_PREFIX = [
-  ["QJ Motor", "QJMOTOR"], ["WMoto", "WMOTO"], ["CFMoto", "CFMOTO"], ["Keeway", "Keeway"],
+  // The sheet writes it closed up, so the spaced prefix never matched and
+  // the whole name fell through as the model — "QJMotor QJMotor AX 200S"
+  // on the page, and no QJMotor in the brand filter (R6 slide 9).
+  ["QJMotor", "QJMotor"], ["QJ Motor", "QJMotor"], ["WMoto", "WMOTO"], ["CFMoto", "CFMOTO"], ["Keeway", "Keeway"],
   ["SYM", "SYM"], ["Yamaha", "Yamaha"], ["Honda", "Honda"], ["Modenas", "Modenas"],
   ["Aveta", "Aveta"], ["Moda", "Moda"],
 ];
@@ -329,15 +434,17 @@ async function motorcycles() {
   const rows = d["✅ Motorcycle (ENG) "].filter((r) => r.n > 1 && isLive(r));
   const out = [];
   for (const r of rows) {
-    const c = (k) => clean(r.cells[k]?.v);
-    const name = c("A");
+    const raw = (k) => clean(r.cells[k]?.v);
+    const name = raw("A");
+    const slug = slugify(name);
+    const fixes = CELL_CORRECTIONS[slug] || {};
+    const c = (k) => (k in fixes ? fixes[k] : raw(k));
     const [prefix, brand] = BRAND_PREFIX.find(([p]) => name.startsWith(p)) || [
       "",
       BRAND_FALLBACK[name] || name.split(" ")[0],
     ];
     // With a fallback marque the whole sheet name is the model
     const model = (BRAND_FALLBACK[name] ? name : name.slice(prefix.length)).trim();
-    const slug = slugify(name);
     const year = parseInt(c("C"), 10);
     const deposit = /no deposit/i.test(c("F")) ? 0 : Math.round(parseFloat(c("F")));
     const highlights = bullets(c("H"));
@@ -347,7 +454,7 @@ async function motorcycles() {
     console.log(`- ${name}`);
     const { image, images, saved } = await fetchImages(c("B"), "motorcycles", slug);
     const colours = liveColours(slug, splitList(fixTypos(c("I"))));
-    out.push({
+    out.push(correctText(slug, {
       slug, brand, model, type: c("D"), cc, price: Math.round(parseFloat(c("E"))), deposit,
       monthly: monthlyBand(c("G")), year,
       colours,
@@ -359,7 +466,7 @@ async function motorcycles() {
       featureBlocks: featureBlocks(c("K")),
       specs,
       ...(brand === "Aveta" ? { financingPartners: AVETA_PARTNERS } : {}),
-    });
+    }));
   }
   return out;
 }
@@ -372,11 +479,13 @@ async function accessories() {
   const rows = d["✅ Accessories (ENG)"].filter((r) => r.n > 1 && isLive(r));
   const out = [];
   for (const r of rows) {
-    const c = (k) => clean(r.cells[k]?.v);
-    const name = c("A");
+    const raw = (k) => clean(r.cells[k]?.v);
+    const name = raw("A");
+    const slug = slugify(name);
+    const fixes = CELL_CORRECTIONS[slug] || {};
+    const c = (k) => (k in fixes ? fixes[k] : raw(k));
     const brand = /^PPR/i.test(name) ? "PPR" : /^ENKEI/i.test(name) ? "ENKEI" : /^AEROX THAI/i.test(name) ? "AEROX THAI" : name.split(" ")[0];
     const accessoryType = /fork lay/i.test(name) ? "Fork Lay" : "Sport Rims";
-    const slug = slugify(name);
     // "• Black (Y125Z, Y15ZR, NVX) • White (Y15ZR, NVX)" → fitment per colour
     const fitment = bullets(c("E")).map((e) => {
       const m = e.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
@@ -390,7 +499,7 @@ async function accessories() {
     console.log(`- ${name}`);
     const { image, images, saved } = await fetchImages(c("B"), "accessories", slug);
     const colours = fitment.map((f) => f.colour);
-    out.push({
+    out.push(correctText(slug, {
       slug, accessoryType, name, brand, price: Math.round(parseFloat(c("C"))),
       availability: "In Stock", arrival: "2026-09-01", shareVariant: "full",
       colours, compatibleModels, fitment,
@@ -398,7 +507,7 @@ async function accessories() {
       highlights: bullets(c("D")),
       description: paragraphs(c("F")),
       specs,
-    });
+    }));
   }
   return out;
 }
@@ -423,8 +532,11 @@ async function riderGear() {
   const out = [];
   for (const g of GEAR_SHEETS) {
     for (const r of d[g.sheet].filter((r) => r.n > 1 && isLive(r))) {
-      const c = (k) => (k ? clean(r.cells[k]?.v) : "");
-      const name = c("A");
+      const raw = (k) => (k ? clean(r.cells[k]?.v) : "");
+      const name = raw("A");
+      const slug = slugify(name);
+      const fixes = CELL_CORRECTIONS[slug] || {};
+      const c = (k) => (k in fixes ? fixes[k] : raw(k));
       // A highlighted row without photos is not ready for the site yet
       // (client: skip the ARC Ritz Hypershield Visor until its link lands).
       if (g.img && !c(g.img)) {
@@ -432,21 +544,39 @@ async function riderGear() {
         continue;
       }
       const brand = GEAR_BRANDS.find((b) => name.toUpperCase().startsWith(b.toUpperCase())) || name.split(" ")[0];
-      const slug = slugify(name);
-      const colours = liveColours(slug, splitList(fixTypos(c(g.colours))).map((x) => x.replace(/\s*\([^)]*\)$/, "")));
       const sizes = g.sizes ? splitList(c(g.sizes)) : [];
+      const listed = liveColours(slug, splitList(fixTypos(c(g.colours))));
+      const colours = listed.map((x) => x.replace(/\s*\([^)]*\)$/, ""));
+      // Some colourways are made in one size only, and the sheet says so in
+      // brackets — "• Yellow & Red (L) • Blue & Red (XXL)". That was being
+      // thrown away with the brackets, so the page offered both sizes for
+      // either colour (R6 slides 22-23). Only trust the brackets when every
+      // colour has them and they name sizes this row actually lists.
+      const sizeSet = new Set(sizes.map((x) => x.toUpperCase()));
+      const paired = listed.map((x) => {
+        const m = x.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+        return m ? { colour: m[1].trim(), sizes: splitList(m[2]) } : null;
+      });
+      const colourSizes =
+        sizes.length > 1 &&
+        paired.length > 0 &&
+        paired.length === listed.length &&
+        paired.every((p) => p && p.sizes.length && p.sizes.every((x) => sizeSet.has(x.toUpperCase())))
+          ? paired
+          : undefined;
       console.log(`- ${name}`);
       const { image, images, saved } = await fetchImages(c(g.img), "rider-gear", slug);
-      out.push({
+      out.push(correctText(slug, {
         slug, gearType: g.gearType, name, brand, price: Math.round(parseFloat(c(g.price))),
         availability: "In Stock", arrival: "2026-09-01", shareVariant: "full",
         ...(sizes.length ? { sizes } : {}),
         ...(colours.length ? { colours } : {}),
+        ...(colourSizes ? { colourSizes } : {}),
         image, images, colourImages: colourImages(colours, saved || [], name),
         highlights: bullets(c(g.short)),
         description: paragraphs(c(g.long)),
         specs: specsBullets(c(g.spec), g.keys),
-      });
+      }));
     }
   }
   return out;

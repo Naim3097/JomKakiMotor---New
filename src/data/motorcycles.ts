@@ -2,7 +2,7 @@ import type { Motorcycle } from "./types";
 
 /**
  * GENERATED from "JomKaki Rider Product Compilation.xlsx" (every named row)
- * on 2026-11-10. Edit the sheet and re-run the generator rather than
+ * on 2026-11-16. Edit the sheet and re-run the generator rather than
  * hand-editing prices or copy here.
  */
 export const MOTORCYCLES: Motorcycle[] = [
@@ -239,7 +239,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       "Available for pickup at Kuching, Bintulu, KL, or Selangor branches"
     ],
     description: [
-      "Celebrate two decades of unmatched street dominance with the limited-run Yamaha LC135 LE 2025. Dressed in the exclusive Celeste colorway and featuring a unique numbered anniversary basket, this special edition guarantees you will stand out from the crowd.",
+      "Celebrate two decades of unmatched street dominance with the limited-run Yamaha LC135 LE 2026. Dressed in the exclusive Celeste colorway and featuring a unique numbered anniversary basket, this special edition guarantees you will stand out from the crowd.",
       "Beyond its striking aesthetics, it retains the snappy throttle response and legendary reliability that has made the LC series a Malaysian favorite."
     ],
     featureBlocks: [
@@ -257,7 +257,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       },
       {
         title: "Flexible Financing Available",
-        body: "Owning the Yamaha LC135 LE 2025 is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
+        body: "Owning the Yamaha LC135 LE 2026 is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
       }
     ],
     specs: [
@@ -308,12 +308,12 @@ export const MOTORCYCLES: Motorcycle[] = [
     price: 11600,
     deposit: 0,
     monthly: "3++",
-    year: 2025,
+    year: 2026,
     colours: [
       "Maroon"
     ],
     availability: "In Stock",
-    arrival: "2025-01-01",
+    arrival: "2026-01-01",
     image: "/products/motorcycles/yamaha-lc135-se/lc135-v8-se-thumbnail.jpg",
     images: [
       "/products/motorcycles/yamaha-lc135-se/se-1.jpg",
@@ -528,7 +528,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       },
       {
         title: "Flexible Financing Available",
-        body: "Owning the Yamaha Y15 SE is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
+        body: "Owning the Yamaha Y15ZR SE is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
       }
     ],
     specs: [
@@ -614,7 +614,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       "Available for pickup at Kuching, Bintulu, KL, or Selangor branches"
     ],
     description: [
-      "Push the boundaries of supermoped performance with the Yamaha Y16ZR-R, engineered for those who demand the very best. 5 hp for relentless power and smooth cruising speeds for highway dominance.",
+      "Push the boundaries of supermoped performance with the Yamaha Y16ZR-R, engineered for those who demand the very best. Its potent 155cc VVA engine and 6-speed gearbox now deliver an upgraded 18.5 hp for relentless power and smooth cruising speeds for highway dominance.",
       "Enhanced with a Traction Control System (TCS), a responsive anti-lock braking system, and an assist & slipper clutch, it provides riders with ultimate control and safety in all riding conditions."
     ],
     featureBlocks: [
@@ -707,7 +707,7 @@ export const MOTORCYCLES: Motorcycle[] = [
     ],
     description: [
       "Push the boundaries of supermoped performance with the Yamaha Y16ZR-R Pramac Racing Replica, engineered for collectors and those who demand the absolute best. Dressed in the iconic Yamaha Prima Pramac MotoGP Team colors, this masterpiece is limited to only 3,000 units globally.",
-      "5 hp for relentless power and thrilling acceleration. Outfitted with a premium, specially-tuned Öhlins rear monoshock, it provides riders with ultimate cornering control and track-inspired handling in all riding conditions."
+      "Its potent 155cc VVA engine and 6-speed gearbox now deliver an upgraded 18.5 hp for relentless power and thrilling acceleration. Outfitted with a premium, specially-tuned Öhlins rear monoshock, it provides riders with ultimate cornering control and track-inspired handling in all riding conditions."
     ],
     featureBlocks: [
       {
@@ -1138,7 +1138,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       "Available for pickup at Kuching, Bintulu, KL, or Selangor branches"
     ],
     description: [
-      "Experience the future of smart commuting with the Ego Gear Pro Hybrid, featuring advanced hybrid power assist technology. This innovative scooter provides a noticeable torque boost during initial acceleration, allowing you to seamlessly pull away from heavy traffic.",
+      "Experience the future of smart commuting with the Yamaha Ego Gear Pro Hybrid, featuring advanced hybrid power assist technology. This innovative scooter provides a noticeable torque boost during initial acceleration, allowing you to seamlessly pull away from heavy traffic.",
       "Coupled with an integrated USB charger and a fuel-saving Start/Stop system, it offers a thoroughly modern and connected riding experience."
     ],
     featureBlocks: [
@@ -1156,7 +1156,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       },
       {
         title: "Flexible Financing Available",
-        body: "Owning the Ego Gear Pro Hybrid is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
+        body: "Owning the Yamaha Ego Gear Pro Hybrid is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
       }
     ],
     specs: [
@@ -1636,7 +1636,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       "Available for pickup at Kuching, Bintulu, KL, or Selangor branches"
     ],
     description: [
-      "Redefine your weekend getaways and daily commutes with the Yamaha XMAX, a luxurious mid-size maxi-scooter built for the open road. Its motorcycle-style front forks provide incredible high-speed stability, allowing you to conquer highways with absolute confidence.",
+      "Redefine your weekend getaways and daily commutes with the Yamaha XMAX 250, a luxurious mid-size maxi-scooter built for the open road. Its motorcycle-style front forks provide incredible high-speed stability, allowing you to conquer highways with absolute confidence.",
       "Featuring cavernous under-seat storage and a suite of electronic safety aids, it offers unparalleled comfort and practicality for the long-distance rider."
     ],
     featureBlocks: [
@@ -1646,7 +1646,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       },
       {
         title: "Massive Storage Capacity",
-        body: "easily accommodates two full-face helmets under the plush seat."
+        body: "Easily accommodates two full-face helmets under the plush seat."
       },
       {
         title: "Traction Control & ABS",
@@ -2403,7 +2403,11 @@ export const MOTORCYCLES: Motorcycle[] = [
       },
       {
         title: "Full Digital Panel Meter",
-        body: "Displays all crucial riding data in a modern, easy-to-read layout. 3. 18-Liter Utility Box: Large enough to store a standard helmet securely under the seat."
+        body: "Displays all crucial riding data in a modern, easy-to-read layout."
+      },
+      {
+        title: "18-Liter Utility Box",
+        body: "Large enough to store a standard helmet securely under the seat."
       },
       {
         title: "Flexible Financing Available",
@@ -2737,7 +2741,11 @@ export const MOTORCYCLES: Motorcycle[] = [
       },
       {
         title: "Twin-Tube Frame",
-        body: "A rigid chassis designed to handle aggressive cornering forces. 3. 6-Speed Transmission: Offers optimal gear ratios for both rapid acceleration and highway cruising."
+        body: "A rigid chassis designed to handle aggressive cornering forces."
+      },
+      {
+        title: "6-Speed Transmission",
+        body: "Offers optimal gear ratios for both rapid acceleration and highway cruising."
       },
       {
         title: "Flexible Financing Available",
@@ -2955,7 +2963,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       },
       {
         title: "Flexible Financing Available",
-        body: "Owning the ADV 160 is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
+        body: "Owning the Honda ADV160 is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
       }
     ],
     specs: [
@@ -3053,7 +3061,11 @@ export const MOTORCYCLES: Motorcycle[] = [
       },
       {
         title: "Honda Selectable Torque Control (HSTC)",
-        body: "Actively prevents rear-wheel slip on slick surfaces by modulating engine torque for optimized traction. 3. 2-Step Adjustable Windscreen: Allows easy adjustment of airflow aerodynamics to enhance rider comfort on high-speed highway cruises."
+        body: "Actively prevents rear-wheel slip on slick surfaces by modulating engine torque for optimized traction."
+      },
+      {
+        title: "2-Step Adjustable Windscreen",
+        body: "Allows easy adjustment of airflow aerodynamics to enhance rider comfort on high-speed highway cruises."
       },
       {
         title: "Flexible Financing Available",
@@ -4024,7 +4036,7 @@ export const MOTORCYCLES: Motorcycle[] = [
   {
     slug: "qjmotor-ax-200s",
     brand: "QJMotor",
-    model: "QJMotor AX 200S",
+    model: "AX200S",
     type: "Scooter",
     cc: 175,
     price: 10500,
@@ -4065,7 +4077,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       "Available for pickup at Kuching, Bintulu, KL, or Selangor branches"
     ],
     description: [
-      "Experience a premium blend of technology and performance with the QJ Motor AX 200S. This compact urban commuter boasts a potent liquid-cooled engine and an interactive TFT color dashboard, bringing high-end features to the 200cc class.",
+      "Experience a premium blend of technology and performance with the QJMotor AX200S. This compact urban commuter boasts a potent liquid-cooled engine and an interactive TFT color dashboard, bringing high-end features to the 175cc class.",
       "Its sporty, upright ergonomics provide the rider with absolute command of the road, ensuring a brisk, comfortable, and highly engaging daily commute."
     ],
     featureBlocks: [
@@ -4083,7 +4095,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       },
       {
         title: "Flexible Financing Available",
-        body: "Owning the QJ Motor AX 200S is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
+        body: "Owning the QJMotor AX200S is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
       }
     ],
     specs: [
@@ -4653,12 +4665,12 @@ export const MOTORCYCLES: Motorcycle[] = [
       "Available for pickup at Kuching, Bintulu, KL, or Selangor branches"
     ],
     description: [
-      "Conquer the highway in absolute comfort with the Aveta Nova 200, a value-packed mid-size maxi-scooter. Its robust 200cc engine provides confident overtaking power, while the aerodynamic winglet adds sharper style and airflow efficiency.",
+      "Conquer the highway in absolute comfort with the Aveta Nova 200, a value-packed mid-size maxi-scooter. Its robust 183.3cc engine provides confident overtaking power, while the aerodynamic winglet adds sharper style and airflow efficiency.",
       "With its spacious, stepped seating design providing excellent lumbar support, riders can enjoy a plush, luxurious, and highly capable touring experience."
     ],
     featureBlocks: [
       {
-        title: "200cc Performance",
+        title: "183.3cc Performance",
         body: "Provides substantial power for confident highway overtaking."
       },
       {
@@ -4952,7 +4964,7 @@ export const MOTORCYCLES: Motorcycle[] = [
     featureBlocks: [
       {
         title: "Maxi-Scooter Proportions",
-        body: "Offers the road presence and comfort of a larger bike in a 160cc chassis."
+        body: "Offers the road presence and comfort of a larger bike in a 154cc chassis."
       },
       {
         title: "Keyless System",

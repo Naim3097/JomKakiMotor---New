@@ -2,7 +2,7 @@ import type { GearItem } from "./types";
 
 /**
  * GENERATED from "JomKaki Rider Product Compilation.xlsx" (every named row)
- * on 2026-11-10. Edit the sheet and re-run the generator rather than
+ * on 2026-11-16. Edit the sheet and re-run the generator rather than
  * hand-editing prices or copy here.
  */
 export const RIDER_GEAR: GearItem[] = [
@@ -989,7 +989,7 @@ export const RIDER_GEAR: GearItem[] = [
       "Quick-Release Buckle: Secured with a quick-release micrometric buckle for fast retention"
     ],
     description: [
-      "0 edition is a favorite among local motorsports fans. Its aerodynamic contours reduce turbulence and wind noise at highway speeds.",
+      "Bearing the legendary cyan and black racing colors of Petronas Sepang Racing Team, the SRT 3.0 edition is a favorite among local motorsports fans. Its aerodynamic contours reduce turbulence and wind noise at highway speeds.",
       "The dual-visor setup protects eyes against dust and direct sun glare with a simple side-lever flick. Lined with washable breathable padding and certified by SIRIM, it offers championship style combined with street reliability."
     ],
     specs: [
@@ -1378,6 +1378,20 @@ export const RIDER_GEAR: GearItem[] = [
     colours: [
       "Yellow & Red",
       "Blue & Red"
+    ],
+    colourSizes: [
+      {
+        colour: "Yellow & Red",
+        sizes: [
+          "L"
+        ]
+      },
+      {
+        colour: "Blue & Red",
+        sizes: [
+          "XXL"
+        ]
+      }
     ],
     image: "/products/rider-gear/arc-ritz-yf1-series/thumbnail.jpg",
     images: [
@@ -1836,6 +1850,20 @@ export const RIDER_GEAR: GearItem[] = [
     colours: [
       "Green",
       "Red"
+    ],
+    colourSizes: [
+      {
+        colour: "Green",
+        sizes: [
+          "L"
+        ]
+      },
+      {
+        colour: "Red",
+        sizes: [
+          "XXL"
+        ]
+      }
     ],
     image: "/products/rider-gear/arc-ritz-flash-series/thumbnail-copy.jpg",
     images: [

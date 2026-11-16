@@ -73,6 +73,13 @@ export interface CatalogueProduct {
 
 export interface GearItem extends CatalogueProduct {
   gearType: GearType;
+  /**
+   * Which sizes each colourway is made in, when they differ. The ARC Ritz
+   * YF1 comes in Yellow & Red in L only and Blue & Red in XXL only, so
+   * offering both sizes for either colour sells something that does not
+   * exist (R6 slides 22-23). Absent when every colour comes in every size.
+   */
+  colourSizes?: { colour: string; sizes: string[] }[];
 }
 
 export interface AccessoryItem extends CatalogueProduct {

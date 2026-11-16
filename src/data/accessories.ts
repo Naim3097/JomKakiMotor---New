@@ -2,7 +2,7 @@ import type { AccessoryItem } from "./types";
 
 /**
  * GENERATED from "JomKaki Rider Product Compilation.xlsx" (every named row)
- * on 2026-11-10. Edit the sheet and re-run the generator rather than
+ * on 2026-11-16. Edit the sheet and re-run the generator rather than
  * hand-editing prices or copy here.
  */
 export const ACCESSORIES: AccessoryItem[] = [
@@ -21,25 +21,25 @@ export const ACCESSORIES: AccessoryItem[] = [
       "Purple"
     ],
     compatibleModels: [
-      "NVX all colours"
+      "Yamaha NVX"
     ],
     fitment: [
       {
         colour: "Black",
         models: [
-          "NVX all colours"
+          "Yamaha NVX"
         ]
       },
       {
         colour: "Silver",
         models: [
-          "NVX all colours"
+          "Yamaha NVX"
         ]
       },
       {
         colour: "Purple",
         models: [
-          "NVX all colours"
+          "Yamaha NVX"
         ]
       }
     ],
@@ -476,7 +476,7 @@ export const ACCESSORIES: AccessoryItem[] = [
   {
     slug: "enkei-legenda-limited-sport-rim-yamaha-y125z-yamaha-y15zr",
     accessoryType: "Sport Rims",
-    name: "ENKEI Legenda Limited Sport Rim (Yamaha Y125Z, Yamaha Y15ZR)",
+    name: "ENKEI Lagenda Limited Edition Sport Rim",
     brand: "ENKEI",
     price: 275,
     availability: "In Stock",
@@ -532,7 +532,7 @@ export const ACCESSORIES: AccessoryItem[] = [
       "Lightweight, forged aluminium alloy"
     ],
     description: [
-      "A premium limited-edition release from Enkei, the Legenda Limited Sport Rim offers exclusive craftsmanship, striking aesthetics, and high-level handling performance for discerning motorcycle enthusiasts."
+      "A premium limited-edition release from Enkei, the Lagenda Limited Edition Sport Rim offers exclusive craftsmanship, striking aesthetics, and high-level handling performance for discerning motorcycle enthusiasts."
     ],
     specs: [
       {
@@ -556,7 +556,7 @@ export const ACCESSORIES: AccessoryItem[] = [
   {
     slug: "enkei-legenda-limited-sport-rim-yamaha-nvx",
     accessoryType: "Sport Rims",
-    name: "ENKEI Legenda Limited Sport Rim (Yamaha NVX)",
+    name: "ENKEI Lagenda Limited Edition Sport Rim",
     brand: "ENKEI",
     price: 360,
     availability: "In Stock",
@@ -590,7 +590,7 @@ export const ACCESSORIES: AccessoryItem[] = [
       "Lightweight, forged aluminium alloy"
     ],
     description: [
-      "A premium limited-edition release from Enkei, the Legenda Limited Sport Rim offers exclusive craftsmanship, striking aesthetics, and high-level handling performance for discerning motorcycle enthusiasts."
+      "A premium limited-edition release from Enkei, the Lagenda Limited Edition Sport Rim offers exclusive craftsmanship, striking aesthetics, and high-level handling performance for discerning motorcycle enthusiasts."
     ],
     specs: [
       {
@@ -706,7 +706,7 @@ export const ACCESSORIES: AccessoryItem[] = [
       "No cutting or permanent modifications required for installation"
     ],
     description: [
-      "Transform your street ride with the authentic PPR Racing CNC Fork Lay. 5 inches.",
+      "Transform your street ride with the authentic PPR Racing CNC Fork Lay. Precision-machined from lightweight yet resilient CNC billet aluminum, this front suspension upgrade drops your bike by 1.5 inches.",
       "By bringing your front end closer to the road, it reduces wind resistance, eliminates unwanted front-wheel jitter at high speeds, and delivers sharper cornering feedback. Ideal for daily riders looking for a sleek, aggressive stance combined with factory-level reliability."
     ],
     specs: [
@@ -769,7 +769,7 @@ export const ACCESSORIES: AccessoryItem[] = [
       "No cutting or permanent modifications required for installation"
     ],
     description: [
-      "Transform your street ride with the authentic PPR Racing CNC Fork Lay. 5 inches.",
+      "Transform your street ride with the authentic PPR Racing CNC Fork Lay. Precision-machined from lightweight yet resilient CNC billet aluminum, this front suspension upgrade drops your bike by 1.5 inches.",
       "By bringing your front end closer to the road, it reduces wind resistance, eliminates unwanted front-wheel jitter at high speeds, and delivers sharper cornering feedback. Ideal for daily riders looking for a sleek, aggressive stance combined with factory-level reliability."
     ],
     specs: [
@@ -845,7 +845,7 @@ export const ACCESSORIES: AccessoryItem[] = [
     ],
     description: [
       "Engineered for high-octane launches and straight-line dominance, the PPR Racing Fork Lay Drag is built to keep your front wheel pinned to the asphalt. Outfitted with reinforced heavy-duty fork springs and an integrated stroke ring system, this drag-focused kit eliminates front suspension compression bounce under heavy braking and violent acceleration.",
-      "5-inch geometry shifts weight forward for maximum traction, aero efficiency, and unyielding control at full throttle."
+      "The pre-lowered 1.5-inch geometry shifts weight forward for maximum traction, aero efficiency, and unyielding control at full throttle."
     ],
     specs: [
       {
@@ -908,7 +908,7 @@ export const ACCESSORIES: AccessoryItem[] = [
     ],
     description: [
       "The ultimate suspension upgrade for serious performance enthusiasts, the PPR Racing Fork Lay Pro offers race-grade strength and custom tuneability. Constructed with a thick-walled heavy-duty body and gold titanium-coated stanchions, it features built-in spring preload adjustment to let you dial in stiffness according to rider weight and road conditions.",
-      "5-inch lowering drop and stroke rings, the Pro model eliminates bottoming out, improves high-speed cornering stability, and delivers an undeniable premium look."
+      "Combined with a preset 1.5-inch lowering drop and stroke rings, the Pro model eliminates bottoming out, improves high-speed cornering stability, and delivers an undeniable premium look."
     ],
     specs: [
       {
