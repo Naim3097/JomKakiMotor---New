@@ -216,6 +216,9 @@ const TEXT_CORRECTIONS = {
   ],
   // R6 slide 16
   "honda-adv160": [["the ADV 160 is easier", "the Honda ADV160 is easier"]],
+  // R6 slide 16 named the plain ADV160; the RoadSync one page over carried
+  // exactly the same spaced, marque-less name, so it gets the same fix.
+  "honda-adv160-roadsync": [["the ADV 160 RoadSync is easier", "the Honda ADV160 RoadSync is easier"]],
   // R6 slide 18 — the engine is 183.3cc; only the model name keeps the 200
   "aveta-nova-200": [
     ["robust 200cc engine", "robust 183.3cc engine"],

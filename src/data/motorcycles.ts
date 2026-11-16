@@ -3069,7 +3069,7 @@ export const MOTORCYCLES: Motorcycle[] = [
       },
       {
         title: "Flexible Financing Available",
-        body: "Owning the ADV 160 RoadSync is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
+        body: "Owning the Honda ADV160 RoadSync is easier than ever. Apply via WhatsApp today and choose from our trusted financing partners."
       }
     ],
     specs: [
