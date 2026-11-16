@@ -79,7 +79,10 @@ const CATEGORIES: { label: string; href: string; blurb: string; thumb: ThumbKind
     href: "/rider-gear",
     blurb: "Helmets, helmet visors, helmet spoilers and raincoats",
     thumb: "helmet",
-    image: RIDER_GEAR.find((g) => g.gearType === "Helmet" && g.image)?.image,
+    // A named photo the client chose (R6 slide 3), not whichever helmet
+    // happens to sort first — that picked up a studio shot with a grey
+    // floor and shadow, and changed with every catalogue import.
+    image: "/images/home/category-rider-gear.jpg",
   },
   {
     label: "Accessories",
