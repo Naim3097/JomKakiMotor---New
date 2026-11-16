@@ -14,14 +14,23 @@ export const metadata: Metadata = {
    R4 slide 7 removes published motorcycle prices, so a price filter would
    have nothing to stand on. */
 
+/* R6 slide 4: the lowest band starts at RM100, not RM500 — the Yamaha PG-1
+   asks RM100 down, so the old label described a band nothing fell into. */
+const DEPOSIT_BANDS = [
+  "No Deposit Required",
+  "RM100 - RM1,000",
+  "RM1,000 - RM5,000",
+  "Over RM5,000",
+] as const;
+
 const depositBand = (d: number) =>
   d <= 0
-    ? "No Deposit Required"
+    ? DEPOSIT_BANDS[0]
     : d <= 1000
-      ? "RM500 - RM1,000"
+      ? DEPOSIT_BANDS[1]
       : d <= 5000
-        ? "RM1,000 - RM5,000"
-        : "Over RM5,000";
+        ? DEPOSIT_BANDS[2]
+        : DEPOSIT_BANDS[3];
 
 const yearBand = (y: number) =>
   y >= 2026 ? "Latest Models (2026 - Present)" : "Older Models (Before 2026)";
@@ -37,7 +46,9 @@ const BRAND_OPTIONS = [
   "Moda",
   "Keeway",
   "Aveta",
-  "QJMOTOR",
+  // Spelled as the catalogue spells it, or the option is filtered out as
+  // "not in stock" and the marque vanishes from the filter (R6 slide 9).
+  "QJMotor",
 ];
 
 const TYPE_OPTIONS = ["Underbone", "Scooter", "Cafe Racer", "Mini-sport", "Sport", "Naked"];
@@ -75,9 +86,7 @@ export default function MotorcyclesPage() {
         {
           key: "deposit",
           label: "Deposit",
-          options: ["No Deposit Required", "RM500 - RM1,000", "RM1,000 - RM5,000", "Over RM5,000"].filter(
-            (dp) => uniq("deposit").includes(dp)
-          ),
+          options: DEPOSIT_BANDS.filter((dp) => uniq("deposit").includes(dp)),
         },
         {
           key: "year",

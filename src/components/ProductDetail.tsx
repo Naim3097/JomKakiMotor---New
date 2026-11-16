@@ -37,6 +37,11 @@ export interface DetailProps {
    * panel asks for the bike first and only offers matching colours.
    */
   fitment?: { colour: string; models: string[] }[];
+  /**
+   * Rider gear: which sizes each colourway is made in, when they differ.
+   * The enquiry panel then marks the pairs that do not exist.
+   */
+  colourSizes?: { colour: string; sizes: string[] }[];
   /** Colour option → gallery photo, so picking a colour shows it */
   colourImages?: Record<string, string>;
   cta?: string;
@@ -149,6 +154,7 @@ export default function ProductDetail(p: DetailProps) {
                 cta={p.cta ?? "WhatsApp to Order"}
                 options={p.options}
                 fitment={p.fitment}
+                colourSizes={p.colourSizes}
                 colourImages={p.colourImages}
                 cartItem={{
                   id: p.path,

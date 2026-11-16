@@ -5,7 +5,7 @@ import {
   ThreadsIcon,
   WhatsAppIcon,
 } from "./icons";
-import { SITE_URL } from "@/data/site";
+import { SITE_URL, SOCIALS } from "@/data/site";
 
 /**
  * Share row — R3 slide 7 fixes the set to Facebook, Instagram, Threads,
@@ -32,9 +32,10 @@ export default function ShareRow({
       icon: <FacebookIcon />,
     },
     {
-      // Instagram has no web share intent — links to the profile per client list
+      // Instagram has no web share intent — links to the profile per client
+      // list. Read from SOCIALS so a handle change cannot leave this behind.
       label: "JomKaki Rider on Instagram",
-      href: "https://www.instagram.com/jomkakimotor",
+      href: SOCIALS.sarawak.instagram,
       icon: <InstagramIcon />,
     },
     ...(variant === "full"

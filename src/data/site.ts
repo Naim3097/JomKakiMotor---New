@@ -101,18 +101,24 @@ export const PARTNER_LOGOS: Partial<Record<(typeof FINANCING_PARTNERS)[number], 
   // Loan Kedai is in-house — no logo supplied; text wordmark fallback
 };
 
+/**
+ * The accounts moved with the rename from JomKaki Motor to JomKaki Rider
+ * (R6 slide 2). The KL handles are deliberately uneven — Facebook is
+ * "jomkakiriderkl" while Instagram and TikTok are "jomkakikl" — which is
+ * how the client supplied them.
+ */
 export const SOCIALS = {
   sarawak: {
     label: "JomKaki Rider Sarawak",
-    facebook: "https://www.facebook.com/jomkakimotor",
-    instagram: "https://www.instagram.com/jomkakimotor",
-    tiktok: "https://www.tiktok.com/@jomkakimotor",
+    facebook: "https://www.facebook.com/jomkakirider",
+    instagram: "https://www.instagram.com/jomkakirider",
+    tiktok: "https://www.tiktok.com/@jomkakirider",
   },
   kl: {
     label: "JomKaki Rider KL & Selangor",
-    facebook: "https://www.facebook.com/jomkakimotorkl",
-    instagram: "https://www.instagram.com/jomkakimotorkl",
-    tiktok: "https://www.tiktok.com/@jomkakimotorkl",
+    facebook: "https://www.facebook.com/jomkakiriderkl",
+    instagram: "https://www.instagram.com/jomkakikl",
+    tiktok: "https://www.tiktok.com/@jomkakikl",
   },
 };
 

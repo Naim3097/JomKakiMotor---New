@@ -54,6 +54,7 @@ export default async function GearPage(props: PageProps<"/rider-gear/[slug]">) {
       cta="WhatsApp to Order"
       images={item.images}
       colourImages={item.colourImages}
+      colourSizes={item.colourSizes}
       options={[
         ...(item.sizes ? [{ label: "Size", values: item.sizes }] : []),
         ...(item.colours ? [{ label: "Colour", values: item.colours }] : []),

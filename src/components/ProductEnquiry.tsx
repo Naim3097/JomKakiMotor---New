@@ -20,6 +20,7 @@ export default function ProductEnquiry({
   note = true,
   cartItem,
   fitment,
+  colourSizes,
   colourImages,
 }: {
   productName: string;
@@ -34,50 +35,85 @@ export default function ProductEnquiry({
   /** When set, an Add to Cart button renders beside the WhatsApp CTA (R2) */
   cartItem?: CartProduct;
   /**
-   * Colour ↔ bike-model compatibility (rims). Adds a "Your Bike Model"
-   * picker beside Colour and filters each by the other: choose a bike and
-   * only its colours remain; choose a colour and only the bikes it is made
-   * for remain. A buyer can never pair e.g. an Orange 3 Bintang with an NVX.
+   * Colour ↔ bike-model compatibility (rims). Adds a "Compatibility" picker
+   * beside Colour; a buyer can never pair e.g. an Orange 3 Bintang with an
+   * NVX. The client renamed this from "Your Bike Model" in R6 (slides 24-39).
    */
   fitment?: { colour: string; models: string[] }[];
+  /**
+   * Colour ↔ size availability (helmets). Same idea on a different axis:
+   * the ARC Ritz YF1 comes in Yellow & Red in L only, Blue & Red in XXL
+   * only, and the page has to say so (R6 slides 22-23).
+   */
+  colourSizes?: { colour: string; sizes: string[] }[];
   /** Colour option → gallery photo; picking a colour shows that photo */
   colourImages?: Record<string, string>;
 }) {
   const [picks, setPicks] = useState<Record<string, string>>({});
   const { setFocus } = useProductMedia();
 
-  const MODEL = "Your Bike Model";
   const COLOUR = "Colour";
+
+  /**
+   * Colour pairs with at most one other axis — the bike model a rim fits, or
+   * the size a helmet colourway is made in. Both work the same way, so they
+   * share one code path.
+   */
+  const pairing = fitment?.length
+    ? { label: "Compatibility", rows: fitment.map((f) => ({ colour: f.colour, values: f.models })) }
+    : colourSizes?.length
+      ? { label: "Size", rows: colourSizes.map((c) => ({ colour: c.colour, values: c.sizes })) }
+      : null;
+
   let groups = options;
-  if (fitment && fitment.length) {
-    const chosenModel = picks[MODEL];
-    const chosenColour = picks[COLOUR];
-    // Each list is narrowed by the other selection (both directions)
-    const models = [
-      ...new Set(
-        fitment
-          .filter((f) => !chosenColour || f.colour === chosenColour)
-          .flatMap((f) => f.models)
-      ),
-    ];
-    const colours = fitment
-      .filter((f) => !chosenModel || f.models.includes(chosenModel))
-      .map((f) => f.colour);
+  /**
+   * Which values each paired group can still offer. Unavailable options are
+   * shown struck through rather than removed: the client asked for the
+   * restriction to be *indicated*, and a chip that silently disappears tells
+   * a buyer nothing about why (R6 slides 22-23).
+   */
+  const allowed: Record<string, string[]> = {};
+  if (pairing) {
+    const declared = options.find((o) => o.label === pairing.label)?.values;
+    const axisValues = declared?.length
+      ? declared
+      : [...new Set(pairing.rows.flatMap((r) => r.values))];
+    const colourValues = [...new Set(pairing.rows.map((r) => r.colour))];
     groups = [
-      { label: MODEL, values: models },
-      { label: COLOUR, values: colours },
-      ...options.filter((o) => o.label !== COLOUR),
+      { label: pairing.label, values: axisValues },
+      { label: COLOUR, values: colourValues },
+      ...options.filter((o) => o.label !== COLOUR && o.label !== pairing.label),
     ];
+    const pickedAxis = picks[pairing.label];
+    const pickedColour = picks[COLOUR];
+    allowed[pairing.label] = pickedColour
+      ? pairing.rows.filter((r) => r.colour === pickedColour).flatMap((r) => r.values)
+      : axisValues;
+    allowed[COLOUR] = pickedAxis
+      ? pairing.rows.filter((r) => r.values.includes(pickedAxis)).map((r) => r.colour)
+      : colourValues;
   }
+
+  /** The sentence under a group that spells out what the other pick allows. */
+  const hintFor = (label: string) => {
+    if (!pairing || !allowed[label]) return null;
+    const list = allowed[label];
+    const group = groups.find((g) => g.label === label);
+    if (!group || list.length >= group.values.length) return null;
+    const names = list.join(", ") || "nothing";
+    return label === COLOUR
+      ? `${picks[pairing.label]} comes in ${names} only.`
+      : `${picks[COLOUR]} is available in ${names} only.`;
+  };
 
   const pick = (label: string, value: string) => {
     if (label === COLOUR && colourImages?.[value]) setFocus(colourImages[value]);
     setPicks((prev) => {
       const next = { ...prev, [label]: prev[label] === value ? "" : value };
-      // Changing the bike can invalidate the colour already chosen
-      if (fitment && label === MODEL && next[COLOUR]) {
-        const ok = fitment.find((f) => f.colour === next[COLOUR])?.models.includes(next[MODEL]);
-        if (next[MODEL] && !ok) next[COLOUR] = "";
+      // Changing the bike or size can invalidate the colour already chosen
+      if (pairing && label === pairing.label && next[COLOUR] && next[label]) {
+        const ok = pairing.rows.find((r) => r.colour === next[COLOUR])?.values.includes(next[label]);
+        if (!ok) next[COLOUR] = "";
       }
       return next;
     });
@@ -112,16 +148,21 @@ export default function ProductEnquiry({
           <div className="mt-2.5 flex flex-wrap gap-2">
             {opt.values.map((v) => {
               const active = picks[opt.label] === v;
+              const off = Boolean(allowed[opt.label]) && !allowed[opt.label].includes(v);
               return (
                 <button
                   key={v}
                   type="button"
                   onClick={() => pick(opt.label, v)}
                   aria-pressed={active}
+                  disabled={off}
+                  title={off ? "Not available with the option you picked" : undefined}
                   className={`min-w-11 rounded-md border px-3.5 py-2 text-sm font-medium transition-colors ${
-                    active
-                      ? "border-brand bg-brand text-white"
-                      : "border-line bg-paper text-ink hover:border-brand hover:text-brand"
+                    off
+                      ? "cursor-not-allowed border-line bg-surface text-muted line-through"
+                      : active
+                        ? "border-brand bg-brand text-white"
+                        : "border-line bg-paper text-ink hover:border-brand hover:text-brand"
                   }`}
                 >
                   {v}
@@ -129,6 +170,9 @@ export default function ProductEnquiry({
               );
             })}
           </div>
+          {hintFor(opt.label) && (
+            <p className="mt-2 text-xs text-muted">{hintFor(opt.label)}</p>
+          )}
         </div>
       ))}
       <div className={stretch ? "mt-auto" : ""}>
