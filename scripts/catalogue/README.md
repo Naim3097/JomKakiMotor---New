@@ -63,10 +63,11 @@ could not be matched to a photo name — take those back to the client.
 
 ## Corrections the sheet has not caught up with
 
-Two small maps at the top of `gen.js` hold fixes the client has confirmed in
+Four maps at the top of `gen.js` hold fixes the client has confirmed in
 writing but not yet made in the workbook, so a re-import cannot undo them.
 Each is keyed by slug, and the entry should be deleted once the sheet is
-corrected:
+corrected — otherwise the override will quietly outlive the problem and
+ignore the corrected sheet:
 
 - `IMAGE_FOLDER_OVERRIDE` — the Drive folder to use instead of column B.
   The Honda ADV160 row still carries the Honda Vario 160's folder id, which
@@ -75,6 +76,26 @@ corrected:
 - `DROPPED_COLOURS` — colour options to leave out. The ARC Ritz Modern
   Series row lists seven colours but only six were photographed; the client
   confirmed the seventh is discontinued rather than awaiting a photo.
+- `CELL_CORRECTIONS` — replaces a raw cell before anything is derived from
+  it, so fields computed off it stay consistent (a bike's `arrival` follows
+  its year, for instance). R6 used it to date the LC135 SE 2026 and to take
+  "all colours" off the S5's compatibility chip.
+- `TEXT_CORRECTIONS` — ordered [find, replace] pairs applied to every string
+  a row produces: name, description, feature blocks and specs, but never an
+  image path or slug. Longest first, since they run in order. R6 used it for
+  a dozen wording fixes the client listed slide by slide.
+
+A word on the parser itself. Two of its rules are easy to break and hard to
+notice, because both fail by dropping or merging text rather than erroring:
+
+- `paragraphs()` must not treat the dot in "1.5 inches" or "SRT 3.0" as a
+  sentence end. It masks those dots before splitting and bails out rather
+  than returning less text than it was given — the sentence matcher returns
+  only what it matches, so an unmatched sentence used to vanish along with
+  the one before it.
+- `featureBlocks()` must accept a numbered feature whose title starts with a
+  digit ("3. 18-Liter Utility Box"), or that feature is glued onto the end of
+  the previous one's body.
 
 `node scripts/catalogue/inspect.js <folderUrl>` walks a folder tree for a
 quick look at what the client uploaded.
