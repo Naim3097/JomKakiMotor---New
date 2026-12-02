@@ -23,6 +23,15 @@ export function ChevronDown({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
+/** Close — dismisses the mobile filter panel (R7 slide 5) */
+export function CloseIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden>
+      <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** Sliders — the compact mobile filter trigger (R6 slide 8) */
 export function FilterIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (

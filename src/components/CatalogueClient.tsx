@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BikeCard, ProductCard } from "./cards";
-import { ChevronDown, FilterIcon } from "./icons";
+import { ChevronDown, CloseIcon, FilterIcon } from "./icons";
 import type { ThumbKind } from "./Thumb";
 import type { Motorcycle } from "@/data/types";
 
@@ -115,6 +115,17 @@ export default function CatalogueClient({
   const [page, setPage] = useState({ key: viewKey, shown: PAGE_SIZE });
   const shown = page.key === viewKey ? page.shown : PAGE_SIZE;
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  // The panel covers the screen, so the grid behind it must not scroll with it
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [filtersOpen]);
+
   const visible = filtered.slice(0, shown);
   const remaining = filtered.length - visible.length;
 
@@ -146,24 +157,37 @@ export default function CatalogueClient({
     </div>
   );
 
-  const sortControl = (
-    <span className="relative inline-flex">
+  /**
+   * A native select sizes itself to its widest option, so the full labels
+   * made the control 175px — wide enough to force the whole mobile column
+   * past the viewport and leave the page scrolling sideways with the sort
+   * box clipped (R7 slide 4). The phone bar gets shorter labels.
+   */
+  const sortControl = (compact: boolean) => (
+    <span className="relative inline-flex shrink-0">
       <select
         value={sort}
         onChange={(e) => write(selected, e.target.value as SortKey)}
         aria-label="Sort"
-        className="appearance-none rounded-md border border-line bg-paper py-2 pl-3.5 pr-10 text-sm font-medium text-ink transition-colors focus:border-ink focus:outline-none"
+        className={`appearance-none rounded-md border border-line bg-paper py-2 pl-3 pr-8 font-medium text-ink transition-colors focus:border-ink focus:outline-none ${
+          compact ? "text-xs" : "pl-3.5 pr-10 text-sm"
+        }`}
       >
         <option value="newest">Newest</option>
-        <option value="price-asc">Price: Low to High</option>
-        <option value="price-desc">Price: High to Low</option>
+        <option value="price-asc">{compact ? "Price: Low" : "Price: Low to High"}</option>
+        <option value="price-desc">{compact ? "Price: High" : "Price: High to Low"}</option>
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+      <ChevronDown
+        className={`pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted ${
+          compact ? "right-2.5" : "right-3.5"
+        }`}
+      />
     </span>
   );
 
-  const resultCount = (
-    <p className="whitespace-nowrap text-sm text-muted">
+  /** Takes the slack in the phone bar, and truncates before it can overflow */
+  const resultCount = (flexible: boolean) => (
+    <p className={`text-sm text-muted ${flexible ? "min-w-0 flex-1 truncate text-right" : "whitespace-nowrap"}`}>
       <span className="font-bold text-ink">{filtered.length}</span>{" "}
       {filtered.length === 1 ? "result" : "results"}
     </p>
@@ -177,37 +201,79 @@ export default function CatalogueClient({
       </aside>
 
       <div>
-        {/* Mobile: filters, count and sort share one row, and the panel
-            overlays the grid instead of pushing it down — the client asked
-            for less scrolling before the first product (R6 slide 8). */}
-        <div className="flex items-center gap-2 lg:hidden">
-          <details className="relative">
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md border border-line px-3 py-2 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
-              <FilterIcon />
-              Filters
-              {activeChips.length > 0 && (
-                <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold text-white">
-                  {activeChips.length}
-                </span>
-              )}
-            </summary>
-            <div className="absolute left-0 z-30 mt-2 max-h-[65vh] w-[min(20rem,calc(100vw-2.5rem))] overflow-y-auto rounded-lg border border-line bg-paper p-4 shadow-[0_12px_40px_rgba(0,0,0,0.14)]">
-              {filterPanel}
-            </div>
-          </details>
-          <div className="ml-auto flex items-center gap-2">
-            {resultCount}
-            {sortControl}
-          </div>
+        {/* Mobile: filters, count and sort share one bar that stays put
+            under the site header while the grid scrolls past (R7 slide 6).
+            The negative margin lets its background span the full width
+            while its contents stay on the page's gutter. */}
+        <div className="sticky top-[var(--header-h)] z-30 -mx-5 flex items-center gap-2 border-b border-line bg-paper/95 px-5 py-3 backdrop-blur-sm sm:-mx-8 sm:px-8 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(true)}
+            className="flex shrink-0 items-center gap-2 rounded-md border border-line px-3 py-2 text-sm font-semibold text-ink"
+          >
+            <FilterIcon />
+            Filters
+            {activeChips.length > 0 && (
+              <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold text-white">
+                {activeChips.length}
+              </span>
+            )}
+          </button>
+          {resultCount(true)}
+          {sortControl(true)}
         </div>
 
         <div className="hidden flex-wrap items-center justify-between gap-3 lg:flex">
-          {resultCount}
+          {resultCount(false)}
           <label className="flex items-center gap-2 text-sm text-muted">
             Sort
-            {sortControl}
+            {sortControl(false)}
           </label>
         </div>
+
+        {/* The filter panel is its own screen on a phone, with a close
+            control at the top and every choice made inside it, rather than
+            a dropdown over the grid — the client found that sloppy and
+            pointed at how Adidas does it (R7 slide 5). */}
+        {filtersOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filters"
+            className="fixed inset-0 z-60 flex flex-col bg-paper lg:hidden"
+          >
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-ink">Filters</h2>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                aria-label="Close filters"
+                className="-mr-2 rounded-md p-2 text-ink transition-colors hover:bg-surface"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-5 py-6">{filterPanel}</div>
+            <div className="flex items-center gap-3 border-t border-line px-5 py-4">
+              {activeChips.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => write({}, sort)}
+                  className="shrink-0 rounded-md border border-line px-4 py-3 text-sm font-semibold text-ink"
+                >
+                  Clear all
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                className="flex-1 rounded-md bg-ink px-4 py-3 text-sm font-semibold text-white"
+              >
+                Show {filtered.length} {filtered.length === 1 ? "result" : "results"}
+              </button>
+            </div>
+          </div>
+        )}
 
         {activeChips.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2">

@@ -232,14 +232,15 @@ const TEXT_CORRECTIONS = {
     ["200cc class", "175cc class"],
     ["AX 200S", "AX200S"],
   ],
-  // R6 slides 31 and 32 — "Lagenda", and "Limited Edition" in full. The
-  // fitment suffix goes because the compatibility chips already say it.
+  // R6 slides 31-32 asked for "Lagenda" and "Limited Edition" in full, and
+  // I also dropped the bracketed fitment on the grounds that the
+  // compatibility chips already carried it. That was wrong: it left the two
+  // rims sharing one name on the listing at different prices, and R7 slides
+  // 2-3 asked for it back. Only the spelling and the missing word change.
   "enkei-legenda-limited-sport-rim-yamaha-y125z-yamaha-y15zr": [
-    ["Legenda Limited Sport Rim (Yamaha Y125Z, Yamaha Y15ZR)", "Lagenda Limited Edition Sport Rim"],
     ["Legenda Limited Sport Rim", "Lagenda Limited Edition Sport Rim"],
   ],
   "enkei-legenda-limited-sport-rim-yamaha-nvx": [
-    ["Legenda Limited Sport Rim (Yamaha NVX)", "Lagenda Limited Edition Sport Rim"],
     ["Legenda Limited Sport Rim", "Lagenda Limited Edition Sport Rim"],
   ],
 };

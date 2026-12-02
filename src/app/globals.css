@@ -20,6 +20,19 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Height of the sticky site header, so anything that sticks beneath it knows
+   where to stop (R7 slide 6). Keep in step with Header.tsx: the logo height
+   plus its py-4 and the bottom border. */
+:root {
+  --header-h: 81px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-h: 89px;
+  }
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-ink);

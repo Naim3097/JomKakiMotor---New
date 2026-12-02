@@ -2,7 +2,7 @@ import type { GearItem } from "./types";
 
 /**
  * GENERATED from "JomKaki Rider Product Compilation.xlsx" (every named row)
- * on 2026-11-16. Edit the sheet and re-run the generator rather than
+ * on 2026-12-02. Edit the sheet and re-run the generator rather than
  * hand-editing prices or copy here.
  */
 export const RIDER_GEAR: GearItem[] = [

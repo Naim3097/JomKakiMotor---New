@@ -2,7 +2,7 @@ import type { AccessoryItem } from "./types";
 
 /**
  * GENERATED from "JomKaki Rider Product Compilation.xlsx" (every named row)
- * on 2026-11-16. Edit the sheet and re-run the generator rather than
+ * on 2026-12-02. Edit the sheet and re-run the generator rather than
  * hand-editing prices or copy here.
  */
 export const ACCESSORIES: AccessoryItem[] = [
@@ -476,7 +476,7 @@ export const ACCESSORIES: AccessoryItem[] = [
   {
     slug: "enkei-legenda-limited-sport-rim-yamaha-y125z-yamaha-y15zr",
     accessoryType: "Sport Rims",
-    name: "ENKEI Lagenda Limited Edition Sport Rim",
+    name: "ENKEI Lagenda Limited Edition Sport Rim (Yamaha Y125Z, Yamaha Y15ZR)",
     brand: "ENKEI",
     price: 275,
     availability: "In Stock",
@@ -556,7 +556,7 @@ export const ACCESSORIES: AccessoryItem[] = [
   {
     slug: "enkei-legenda-limited-sport-rim-yamaha-nvx",
     accessoryType: "Sport Rims",
-    name: "ENKEI Lagenda Limited Edition Sport Rim",
+    name: "ENKEI Lagenda Limited Edition Sport Rim (Yamaha NVX)",
     brand: "ENKEI",
     price: 360,
     availability: "In Stock",
