@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@theme {
+  /* Restrained premium palette: black / white / grey + one brand accent.
+     WhatsApp green is functional (conversion CTA), never decorative. */
+  /* Sampled from the official logo asset */
+  --color-brand: #f26522;
+  --color-brand-deep: #d95312;
+  --color-ink: #0b0b0c;
+  --color-paper: #ffffff;
+  --color-surface: #f5f5f3;
+  --color-line: #e5e5e2;
+  --color-muted: #6d6d68;
+  --color-wa: #17954c;
+  --font-sans: var(--font-geist);
+  --font-display: var(--font-inter-tight);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Height of the sticky site header, so anything that sticks beneath it knows
+   where to stop (R7 slide 6). Keep in step with Header.tsx: the logo height
+   plus its py-4 and the bottom border. */
+:root {
+  --header-h: 81px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-h: 89px;
+  }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Typography scale — the site's primary design material.
+   Hero 48–88px · section 32–48px · product 24–32px. */
+.display-1 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(2.75rem, 4.8vw, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.display-2 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.display-3 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Hide scrollbars on horizontal scrollers while keeping them scrollable */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Rich text from the CMS (components/LegalDoc). Two long-form styles that
+   reproduce the hand-built layouts the content had before it moved into the
+   CMS: the client's legal notices and the blog guides. */
+.rich-legal {
+  font-size: 0.875rem;
+  line-height: 1.625;
+  color: var(--color-muted);
+}
+.rich-legal > * + * {
+  margin-top: 1rem;
+}
+.rich-legal h2,
+.rich-legal h3 {
+  margin-top: 2rem;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.rich-legal > h2:first-child,
+.rich-legal > h3:first-child {
+  margin-top: 0;
+}
+.rich-legal h2 + *,
+.rich-legal h3 + * {
+  margin-top: 0.75rem;
+}
+.rich-legal ul,
+.rich-legal ol {
+  padding-left: 1.25rem;
+}
+.rich-legal ul {
+  list-style: disc;
+}
+.rich-legal ol {
+  list-style: decimal;
+}
+.rich-legal li + li {
+  margin-top: 0.5rem;
+}
+.rich-legal li::marker {
+  color: var(--color-brand);
+}
+
+.rich-article {
+  font-size: 17px;
+  line-height: 1.625;
+  color: var(--color-muted);
+}
+.rich-article > * + * {
+  margin-top: 1rem;
+}
+.rich-article h2,
+.rich-article h3 {
+  margin-top: 2.5rem;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+.rich-article h3 {
+  font-size: 1.25rem;
+}
+.rich-article > :first-child {
+  margin-top: 0;
+}
+.rich-article ul,
+.rich-article ol {
+  border-left: 2px solid var(--color-line);
+  padding-left: 1.25rem;
+}
+.rich-article li + li {
+  margin-top: 0.75rem;
+}
+.rich-article a {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.rich-article a:hover {
+  text-decoration: underline;
+}
+.rich-article strong,
+.rich-legal strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}

@@ -1,0 +1,52 @@
+{
+  "name": "website",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
+    "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
+    "lint": "eslint",
+    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
+    "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts",
+    "vercel-build": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && npm run build",
+    "seed:ms": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-ms.ts"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "^3.96.0",
+    "@payloadcms/email-resend": "^3.96.0",
+    "@payloadcms/next": "^3.96.0",
+    "@payloadcms/richtext-lexical": "^3.96.0",
+    "@payloadcms/storage-vercel-blob": "^3.96.0",
+    "@payloadcms/translations": "^3.96.0",
+    "@payloadcms/ui": "^3.96.0",
+    "cross-env": "^10.1.0",
+    "graphql": "^16.15.0",
+    "next": "^16.5.1",
+    "payload": "^3.96.0",
+    "react": "^19.2.9",
+    "react-dom": "^19.2.9",
+    "sharp": "^0.35.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9",
+    "eslint-config-next": "^16.5.1",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.23.5"
+  },
+  "type": "module",
+  "overrides": {
+    "dompurify": "^3.4.19",
+    "happy-dom": "^21.0.4"
+  }
+}
