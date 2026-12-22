@@ -334,6 +334,7 @@ export const getBranches = cached("branches", [TAGS.branches], async () => {
       region: d.region,
       address: d.address,
       mapUrl: d.mapUrl,
+      mapQuery: d.mapQuery || undefined,
       staff: (d.staff ?? []).map((s) => ({ name: s.name, whatsapp: s.whatsapp })),
     }),
   );

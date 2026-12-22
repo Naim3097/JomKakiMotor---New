@@ -66,7 +66,7 @@ export default function BranchMap({ branches }: { branches: Branch[] }) {
       <iframe
         key={active.id}
         title={fmt(t.mapTitle, { name: active.name })}
-        src={`https://www.google.com/maps?q=${encodeURIComponent(active.address)}&output=embed`}
+        src={`https://www.google.com/maps?q=${encodeURIComponent(active.mapQuery || active.address)}&output=embed`}
         className="h-72 w-full rounded-lg border border-line lg:h-[440px]"
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"

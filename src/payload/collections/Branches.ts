@@ -32,7 +32,22 @@ export const Branches: CollectionConfig = {
       },
     },
     { name: "address", type: "textarea", required: true },
-    { name: "mapUrl", label: "Google Maps link", type: "text", required: true },
+    {
+      name: "mapUrl",
+      label: "Google Maps link",
+      type: "text",
+      required: true,
+      admin: { description: "Where “View on Google Maps” goes, e.g. a maps.app.goo.gl link." },
+    },
+    {
+      name: "mapQuery",
+      label: "Map search",
+      type: "text",
+      admin: {
+        description:
+          "What the embedded map looks up to place the pin, e.g. the Google listing name “JomKaki Rider - Penang”. Leave empty to use the address.",
+      },
+    },
     {
       name: "staff",
       type: "array",

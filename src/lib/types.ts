@@ -136,6 +136,8 @@ export interface Branch {
   region: string;
   address: string;
   mapUrl: string;
+  /** What the embedded map searches for; the address when empty */
+  mapQuery?: string;
   staff: { name: string; whatsapp: string }[];
 }
 

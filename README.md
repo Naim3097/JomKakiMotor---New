@@ -121,7 +121,9 @@ is no longer needed and can be deleted from the repository.
 - **Branch social accounts.** *Site settings → Social* holds one row per
   branch or region; every row shows in the footer. New branches themselves
   go under *Settings → Branches* and appear in the Sell page list and map,
-  the Contact page and the About page.
+  the Contact page and the About page. The embedded map places each pin
+  by the branch's *Map search* (e.g. its Google listing name, "JomKaki
+  Rider - Penang"), or by its address when that is empty.
 
 ---
 

@@ -373,7 +373,14 @@ export interface Branch {
    */
   code: string;
   address: string;
+  /**
+   * Where “View on Google Maps” goes, e.g. a maps.app.goo.gl link.
+   */
   mapUrl: string;
+  /**
+   * What the embedded map looks up to place the pin, e.g. the Google listing name “JomKaki Rider - Penang”. Leave empty to use the address.
+   */
+  mapQuery?: string | null;
   staff?:
     | {
         name: string;
@@ -1125,6 +1132,7 @@ export interface BranchesSelect<T extends boolean = true> {
   code?: T;
   address?: T;
   mapUrl?: T;
+  mapQuery?: T;
   staff?:
     | T
     | {
