@@ -19,8 +19,12 @@ import { Posts } from "./payload/collections/Posts";
 import { Reviews } from "./payload/collections/Reviews";
 import { RiderGear } from "./payload/collections/RiderGear";
 import { Users } from "./payload/collections/Users";
+import { AboutPage } from "./payload/globals/AboutPage";
 import { Homepage } from "./payload/globals/Homepage";
 import { LegalPages } from "./payload/globals/LegalPages";
+import { Navigation } from "./payload/globals/Navigation";
+import { SellPage } from "./payload/globals/SellPage";
+import { ShopPages } from "./payload/globals/ShopPages";
 import { SiteSettings } from "./payload/globals/SiteSettings";
 import { SmartphonePage } from "./payload/globals/SmartphonePage";
 
@@ -59,7 +63,7 @@ export default buildConfig({
     Branches,
     Users,
   ],
-  globals: [Homepage, SmartphonePage, SiteSettings, LegalPages],
+  globals: [Homepage, ShopPages, SellPage, SmartphonePage, AboutPage, Navigation, SiteSettings, LegalPages],
   localization: {
     locales: [
       { code: "en", label: "English" },

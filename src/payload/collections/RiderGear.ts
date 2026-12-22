@@ -20,9 +20,9 @@ export const RiderGear: CollectionConfig = {
     typeField: {
       name: "gearType",
       label: "Gear type",
-      type: "select",
+      type: "text",
       required: true,
-      options: ["Helmet", "Helmet Visor", "Helmet Spoiler", "Raincoat"],
+      admin: { description: "e.g. Helmet, Helmet Visor, Raincoat. The Type filter matches this." },
     },
     extraDetails: [
       {

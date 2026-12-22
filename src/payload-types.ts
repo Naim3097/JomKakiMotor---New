@@ -115,13 +115,21 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ms') | ('en' | 'ms')[];
   globals: {
     homepage: Homepage;
+    'shop-pages': ShopPage;
+    'sell-page': SellPage;
     'smartphone-page': SmartphonePage;
+    'about-page': AboutPage;
+    navigation: Navigation;
     'site-settings': SiteSetting;
     'legal-pages': LegalPage;
   };
   globalsSelect: {
     homepage: HomepageSelect<false> | HomepageSelect<true>;
+    'shop-pages': ShopPagesSelect<false> | ShopPagesSelect<true>;
+    'sell-page': SellPageSelect<false> | SellPageSelect<true>;
     'smartphone-page': SmartphonePageSelect<false> | SmartphonePageSelect<true>;
+    'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
   };
@@ -178,7 +186,10 @@ export interface Motorcycle {
   popular?: boolean | null;
   brand: number | Brand;
   model: string;
-  type: 'Underbone' | 'Scooter' | 'Cafe Racer' | 'Mini-sport' | 'Sport' | 'Naked';
+  /**
+   * e.g. Underbone, Scooter, Sport. The Type filter matches this word.
+   */
+  type: string;
   cc: number;
   year: number;
   /**
@@ -353,7 +364,10 @@ export interface FinancingPartner {
 export interface Branch {
   id: number;
   name: string;
-  region: 'Sarawak' | 'KL & Selangor';
+  /**
+   * e.g. Sarawak or KL & Selangor. Shown on the Contact page.
+   */
+  region: string;
   /**
    * Short fixed key, e.g. satok. The Smartphone page uses it to find its collection branch.
    */
@@ -399,7 +413,10 @@ export interface RiderGear {
   shareVariant?: ('full' | 'compact') | null;
   name: string;
   brand: number | Brand;
-  gearType: 'Helmet' | 'Helmet Visor' | 'Helmet Spoiler' | 'Raincoat';
+  /**
+   * e.g. Helmet, Helmet Visor, Raincoat. The Type filter matches this.
+   */
+  gearType: string;
   /**
    * RM
    */
@@ -502,7 +519,10 @@ export interface Accessory {
   shareVariant?: ('full' | 'compact') | null;
   name: string;
   brand: number | Brand;
-  accessoryType: 'Sport Rims' | 'Fork Lay';
+  /**
+   * e.g. Sport Rims, Fork Lay. The Type filter matches this.
+   */
+  accessoryType: string;
   /**
    * RM
    */
@@ -1245,6 +1265,411 @@ export interface Homepage {
         id?: string | null;
       }[]
     | null;
+  categories?: {
+    /**
+     * Orange line above the title.
+     */
+    kicker?: string | null;
+    title?: string | null;
+    seeMoreLabel?: string | null;
+    cards?:
+      | {
+          title: string;
+          /**
+           * e.g. /rider-gear
+           */
+          link: string;
+          blurb?: string | null;
+          /**
+           * Leave empty to use the first product photo from that shop page.
+           */
+          image?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  brandWall?: {
+    /**
+     * Orange line above the title.
+     */
+    kicker?: string | null;
+    title?: string | null;
+    searchPlaceholder?: string | null;
+    /**
+     * Products are always searchable by name and brand. Add words here that should also bring up a result, e.g. “helmet” → /rider-gear.
+     */
+    keywords?:
+      | {
+          /**
+           * The result's title; typing any part of it finds it.
+           */
+          keyword: string;
+          description?: string | null;
+          /**
+           * e.g. /rider-gear
+           */
+          link: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * The brands shown, in order (drag to reorder). Logos are uploaded on each brand under Catalogue → Brands. Leave empty to show every brand ordered below 100. Multiples of 5 fill the grid evenly.
+     */
+    logos?: (number | Brand)[] | null;
+  };
+  services?: {
+    /**
+     * Orange line above the title.
+     */
+    kicker?: string | null;
+    title?: string | null;
+    whatsappLabel?: string | null;
+    items?:
+      | {
+          title: string;
+          points?: string[] | null;
+          /**
+           * Leave empty to keep the current picture.
+           */
+          image?: (number | null) | Media;
+          /**
+           * For screen readers and Google.
+           */
+          imageAlt?: string | null;
+          message?: string | null;
+          linkLabel?: string | null;
+          /**
+           * e.g. /sell
+           */
+          link?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  arrivals?: {
+    /**
+     * Orange line above the title.
+     */
+    kicker?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    viewAllLabel?: string | null;
+    bikesTitle?: string | null;
+    bikesLink?: string | null;
+    /**
+     * Pick and order the bikes (4 fill a row). Leave empty to show the 4 most recently arrived.
+     */
+    bikes?: (number | Motorcycle)[] | null;
+    gearTitle?: string | null;
+    gearLink?: string | null;
+    /**
+     * Pick and order helmets, gear and accessories (4 fill a row). Leave empty to show the 4 most recently arrived.
+     */
+    gear?:
+      | (
+          | {
+              relationTo: 'rider-gear';
+              value: number | RiderGear;
+            }
+          | {
+              relationTo: 'accessories';
+              value: number | Accessory;
+            }
+        )[]
+      | null;
+  };
+  whyUs?: {
+    /**
+     * Orange line above the title.
+     */
+    kicker?: string | null;
+    title?: string | null;
+    items?:
+      | {
+          title: string;
+          icon:
+            | 'wallet'
+            | 'badgeCheck'
+            | 'chat'
+            | 'grid'
+            | 'fileCheck'
+            | 'shieldCheck'
+            | 'gauge'
+            | 'smartphone'
+            | 'creditCard'
+            | 'mapPin'
+            | 'zap'
+            | 'sliders'
+            | 'fileText'
+            | 'userCheck'
+            | 'packageCheck'
+            | 'store'
+            | 'handshake'
+            | 'banknote'
+            | 'checkCircle';
+          /**
+           * Put *asterisks* around words to set them in italics.
+           */
+          body?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  howItWorks?: {
+    /**
+     * Orange line above the title.
+     */
+    kicker?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * e.g. Buy, Sell, Trade In.
+     */
+    tabs?:
+      | {
+          label: string;
+          steps?:
+            | {
+                title: string;
+                icon:
+                  | 'form'
+                  | 'evaluate'
+                  | 'sign'
+                  | 'key'
+                  | 'calendar'
+                  | 'inspect'
+                  | 'offer'
+                  | 'paid'
+                  | 'bike'
+                  | 'documents'
+                  | 'showroom';
+                body?: string | null;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  cta?: {
+    title?: string | null;
+    body?: string | null;
+    ctaLabel?: string | null;
+    message?: string | null;
+    secondaryLabel?: string | null;
+    secondaryLink?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Intro text and filters on the Motorcycles, Rider Gear and Accessories pages.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shop-pages".
+ */
+export interface ShopPage {
+  id: number;
+  motorcycles?: {
+    /**
+     * The line under the page title on /motorcycles.
+     */
+    intro?: string | null;
+    /**
+     * The tick-box groups down the side of the page, in order. Options that match no product on sale are hidden.
+     */
+    filters?:
+      | {
+          /**
+           * e.g. Brand
+           */
+          title: string;
+          source: 'brand' | 'type' | 'deposit' | 'year' | 'cc' | 'availability';
+          /**
+           * Leave empty to list every value found on the products (handy for Brand). For Price, Deposit, Year and Engine size, each option is a From–To range; leave one end empty for “under” or “over”.
+           */
+          options?:
+            | {
+                /**
+                 * What visitors see. Empty: the value itself.
+                 */
+                label?: string | null;
+                /**
+                 * Exactly as it is written on the products, e.g. Scooter or KYT.
+                 */
+                value?: string | null;
+                min?: number | null;
+                max?: number | null;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  riderGear?: {
+    /**
+     * The line under the page title on /rider-gear.
+     */
+    intro?: string | null;
+    /**
+     * The tick-box groups down the side of the page, in order. Options that match no product on sale are hidden.
+     */
+    filters?:
+      | {
+          /**
+           * e.g. Brand
+           */
+          title: string;
+          source: 'brand' | 'type' | 'size' | 'price' | 'availability';
+          /**
+           * Leave empty to list every value found on the products (handy for Brand). For Price, Deposit, Year and Engine size, each option is a From–To range; leave one end empty for “under” or “over”.
+           */
+          options?:
+            | {
+                /**
+                 * What visitors see. Empty: the value itself.
+                 */
+                label?: string | null;
+                /**
+                 * Exactly as it is written on the products, e.g. Scooter or KYT.
+                 */
+                value?: string | null;
+                min?: number | null;
+                max?: number | null;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  accessories?: {
+    /**
+     * The line under the page title on /accessories.
+     */
+    intro?: string | null;
+    /**
+     * The tick-box groups down the side of the page, in order. Options that match no product on sale are hidden.
+     */
+    filters?:
+      | {
+          /**
+           * e.g. Brand
+           */
+          title: string;
+          source: 'brand' | 'type' | 'model' | 'price' | 'availability';
+          /**
+           * Leave empty to list every value found on the products (handy for Brand). For Price, Deposit, Year and Engine size, each option is a From–To range; leave one end empty for “under” or “over”.
+           */
+          options?:
+            | {
+                /**
+                 * What visitors see. Empty: the value itself.
+                 */
+                label?: string | null;
+                /**
+                 * Exactly as it is written on the products, e.g. Scooter or KYT.
+                 */
+                value?: string | null;
+                min?: number | null;
+                max?: number | null;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The Sell / Trade-In page (/sell).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sell-page".
+ */
+export interface SellPage {
+  id: number;
+  hero?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Leave empty to keep the current picture.
+     */
+    image?: (number | null) | Media;
+    /**
+     * For screen readers and Google.
+     */
+    imageAlt?: string | null;
+    sellLabel?: string | null;
+    tradeInLabel?: string | null;
+    /**
+     * Also used by the closing banner's button.
+     */
+    sellMessage?: string | null;
+    tradeInMessage?: string | null;
+  };
+  /**
+   * Numbered in order under the top of the page.
+   */
+  steps?:
+    | {
+        title: string;
+        body?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  requirements?: {
+    /**
+     * Orange line above the title.
+     */
+    kicker?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    items?:
+      | {
+          title: string;
+          icon:
+            | 'wallet'
+            | 'badgeCheck'
+            | 'chat'
+            | 'grid'
+            | 'fileCheck'
+            | 'shieldCheck'
+            | 'gauge'
+            | 'smartphone'
+            | 'creditCard'
+            | 'mapPin'
+            | 'zap'
+            | 'sliders'
+            | 'fileText'
+            | 'userCheck'
+            | 'packageCheck'
+            | 'store'
+            | 'handshake'
+            | 'banknote'
+            | 'checkCircle';
+          body?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  branches?: {
+    /**
+     * Orange line above the title.
+     */
+    kicker?: string | null;
+    title?: string | null;
+    lead?: string | null;
+  };
+  finalCta?: {
+    title?: string | null;
+    body?: string | null;
+    ctaLabel?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1254,6 +1679,24 @@ export interface Homepage {
  */
 export interface SmartphonePage {
   id: number;
+  /**
+   * The grey strip above the banner.
+   */
+  notice?: string | null;
+  hero?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    ctaLabel?: string | null;
+    /**
+     * Wide. Leave empty to keep the current artwork.
+     */
+    desktop?: (number | null) | Media;
+    /**
+     * Tall, handsets along the bottom. Leave empty to keep the current artwork.
+     */
+    mobile?: (number | null) | Media;
+  };
   financing?:
     | {
         name: string;
@@ -1344,6 +1787,140 @@ export interface SmartphonePage {
         id?: string | null;
       }[]
     | null;
+  collection?: {
+    kicker?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Its name, address and Google Maps link are shown. Leave empty for the Satok branch.
+     */
+    branch?: (number | null) | Branch;
+    hours?: string | null;
+    /**
+     * The email address comes from Site settings.
+     */
+    phones?: string | null;
+    bring?: string | null;
+    ctaLabel?: string | null;
+    /**
+     * What the embedded map looks up, e.g. JomKaki Motor Satok Kuching.
+     */
+    mapQuery?: string | null;
+  };
+  finalCta?: {
+    title?: string | null;
+    body?: string | null;
+    ctaLabel?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The top of the About Us page (/about-us).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page".
+ */
+export interface AboutPage {
+  id: number;
+  eyebrow?: string | null;
+  title?: string | null;
+  /**
+   * Leave a blank line between paragraphs.
+   */
+  intro?: string | null;
+  /**
+   * Leave empty to keep the current picture.
+   */
+  image?: (number | null) | Media;
+  /**
+   * For screen readers and Google.
+   */
+  imageAlt?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The menu at the top of every page and the footer at the bottom.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: number;
+  header?: {
+    /**
+     * Leave empty to use the standard JomKaki Rider logo.
+     */
+    logo?: (number | null) | Media;
+    /**
+     * In order, left to right. Give an item links underneath to make it a dropdown.
+     */
+    menu?:
+      | {
+          label: string;
+          /**
+           * e.g. /sell
+           */
+          link: string;
+          children?:
+            | {
+                label: string;
+                /**
+                 * e.g. /motorcycles
+                 */
+                link: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Grey text inside the empty search box.
+     */
+    searchPlaceholder?: string | null;
+  };
+  footer?: {
+    /**
+     * Leave empty to use the standard JomKaki Rider logo.
+     */
+    logo?: (number | null) | Media;
+    blurb?: string | null;
+    /**
+     * The accounts themselves are under Site settings → Social.
+     */
+    showSocials?: boolean | null;
+    navigateTitle?: string | null;
+    /**
+     * Shown in two columns, split half and half.
+     */
+    navigateLinks?:
+      | {
+          label: string;
+          /**
+           * e.g. /motorcycles
+           */
+          link: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * The hours themselves are under Site settings → Contact.
+     */
+    hoursTitle?: string | null;
+    resourcesTitle?: string | null;
+    resourcesLinks?:
+      | {
+          label: string;
+          /**
+           * e.g. /motorcycles
+           */
+          link: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1369,18 +1946,21 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
-  sarawak: {
-    label: string;
-    facebook?: string | null;
-    instagram?: string | null;
-    tiktok?: string | null;
-  };
-  kl: {
-    label: string;
-    facebook?: string | null;
-    instagram?: string | null;
-    tiktok?: string | null;
-  };
+  /**
+   * One row per branch or region with its own pages. Each shows in the footer, in this order.
+   */
+  socials?:
+    | {
+        /**
+         * e.g. JomKaki Rider Sarawak. The footer shows it without “JomKaki Rider”.
+         */
+        label: string;
+        facebook?: string | null;
+        instagram?: string | null;
+        tiktok?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Where “See all reviews” goes.
    */
@@ -1459,6 +2039,246 @@ export interface HomepageSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  categories?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        seeMoreLabel?: T;
+        cards?:
+          | T
+          | {
+              title?: T;
+              link?: T;
+              blurb?: T;
+              image?: T;
+              id?: T;
+            };
+      };
+  brandWall?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        searchPlaceholder?: T;
+        keywords?:
+          | T
+          | {
+              keyword?: T;
+              description?: T;
+              link?: T;
+              id?: T;
+            };
+        logos?: T;
+      };
+  services?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        whatsappLabel?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              points?: T;
+              image?: T;
+              imageAlt?: T;
+              message?: T;
+              linkLabel?: T;
+              link?: T;
+              id?: T;
+            };
+      };
+  arrivals?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        lead?: T;
+        viewAllLabel?: T;
+        bikesTitle?: T;
+        bikesLink?: T;
+        bikes?: T;
+        gearTitle?: T;
+        gearLink?: T;
+        gear?: T;
+      };
+  whyUs?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              icon?: T;
+              body?: T;
+              id?: T;
+            };
+      };
+  howItWorks?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        lead?: T;
+        tabs?:
+          | T
+          | {
+              label?: T;
+              steps?:
+                | T
+                | {
+                    title?: T;
+                    icon?: T;
+                    body?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
+  cta?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        ctaLabel?: T;
+        message?: T;
+        secondaryLabel?: T;
+        secondaryLink?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shop-pages_select".
+ */
+export interface ShopPagesSelect<T extends boolean = true> {
+  motorcycles?:
+    | T
+    | {
+        intro?: T;
+        filters?:
+          | T
+          | {
+              title?: T;
+              source?: T;
+              options?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    min?: T;
+                    max?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
+  riderGear?:
+    | T
+    | {
+        intro?: T;
+        filters?:
+          | T
+          | {
+              title?: T;
+              source?: T;
+              options?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    min?: T;
+                    max?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
+  accessories?:
+    | T
+    | {
+        intro?: T;
+        filters?:
+          | T
+          | {
+              title?: T;
+              source?: T;
+              options?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    min?: T;
+                    max?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sell-page_select".
+ */
+export interface SellPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        image?: T;
+        imageAlt?: T;
+        sellLabel?: T;
+        tradeInLabel?: T;
+        sellMessage?: T;
+        tradeInMessage?: T;
+      };
+  steps?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  requirements?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        lead?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              icon?: T;
+              body?: T;
+              id?: T;
+            };
+      };
+  branches?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        lead?: T;
+      };
+  finalCta?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        ctaLabel?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1468,6 +2288,17 @@ export interface HomepageSelect<T extends boolean = true> {
  * via the `definition` "smartphone-page_select".
  */
 export interface SmartphonePageSelect<T extends boolean = true> {
+  notice?: T;
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        ctaLabel?: T;
+        desktop?: T;
+        mobile?: T;
+      };
   financing?:
     | T
     | {
@@ -1498,6 +2329,93 @@ export interface SmartphonePageSelect<T extends boolean = true> {
         icon?: T;
         id?: T;
       };
+  collection?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        lead?: T;
+        branch?: T;
+        hours?: T;
+        phones?: T;
+        bring?: T;
+        ctaLabel?: T;
+        mapQuery?: T;
+      };
+  finalCta?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        ctaLabel?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page_select".
+ */
+export interface AboutPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  image?: T;
+  imageAlt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation_select".
+ */
+export interface NavigationSelect<T extends boolean = true> {
+  header?:
+    | T
+    | {
+        logo?: T;
+        menu?:
+          | T
+          | {
+              label?: T;
+              link?: T;
+              children?:
+                | T
+                | {
+                    label?: T;
+                    link?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        searchPlaceholder?: T;
+      };
+  footer?:
+    | T
+    | {
+        logo?: T;
+        blurb?: T;
+        showSocials?: T;
+        navigateTitle?: T;
+        navigateLinks?:
+          | T
+          | {
+              label?: T;
+              link?: T;
+              id?: T;
+            };
+        hoursTitle?: T;
+        resourcesTitle?: T;
+        resourcesLinks?:
+          | T
+          | {
+              label?: T;
+              link?: T;
+              id?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1517,21 +2435,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         time?: T;
         id?: T;
       };
-  sarawak?:
+  socials?:
     | T
     | {
         label?: T;
         facebook?: T;
         instagram?: T;
         tiktok?: T;
-      };
-  kl?:
-    | T
-    | {
-        label?: T;
-        facebook?: T;
-        instagram?: T;
-        tiktok?: T;
+        id?: T;
       };
   reviewsProfileUrl?: T;
   copyright?: T;

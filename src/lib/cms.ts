@@ -36,10 +36,18 @@ import type {
   PhoneModel,
   Review,
   RichTextValue,
+  AboutPageContent,
+  CmsImage,
+  HomepageContent,
+  NavigationContent,
+  NavLink,
+  SellPageContent,
   SiteSettings,
   SmartphonePageContent,
   StockRow,
 } from "./types";
+import type { FilterSpec } from "./filters";
+import { pageDefaults } from "./pageDefaults";
 import type { SearchEntry } from "./catalog";
 import { waLink } from "./whatsapp";
 import { TAGS } from "./cacheTags";
@@ -47,7 +55,7 @@ import { slugify } from "@/payload/fields";
 
 export { TAGS };
 
-import { getDictionary, localePath } from "@/i18n";
+import { getDictionary, localeHref, localePath } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 export type { Locale };
 
@@ -69,6 +77,24 @@ function cached<A extends unknown[], R>(
 
 const url = (m: number | Media | null | undefined): string | undefined =>
   m && typeof m === "object" ? (m.url ?? undefined) : undefined;
+
+/** An uploaded image with its size, for next/image */
+const img = (m: number | Media | null | undefined): CmsImage | undefined =>
+  m && typeof m === "object" && m.url
+    ? { url: m.url, width: m.width ?? undefined, height: m.height ?? undefined, alt: m.alt ?? undefined }
+    : undefined;
+
+/** The CMS value, or the shipped wording while the field is empty. */
+const str = (v: string | null | undefined, fallback: string): string =>
+  typeof v === "string" && v.trim() ? v : fallback;
+
+/** The CMS list, or the shipped one while the list is empty. */
+function list<C, R>(rows: C[] | null | undefined, map: (row: C) => R, fallback: R[]): R[] {
+  return rows?.length ? rows.map(map) : fallback;
+}
+
+const links = (rows: { label: string; link: string }[] | null | undefined, fallback: { label: string; link: string }[]): NavLink[] =>
+  list(rows, (r) => ({ label: r.label, href: r.link }), fallback.map((r) => ({ label: r.label, href: r.link })));
 
 const nameOf = (r: unknown): string =>
   r && typeof r === "object" && "name" in r ? String((r as { name: string }).name) : "";
@@ -349,18 +375,17 @@ export const getPosts = cached("posts", [TAGS.posts, TAGS.media], async (locale:
 
 export const getSiteSettings = cached("site-settings", [TAGS["site-settings"]], async (locale: Locale = "en") => {
   const s = await (await payload()).findGlobal({ slug: "site-settings", locale });
-  const social = (g: typeof s.sarawak) => ({
-    label: g.label,
-    facebook: g.facebook ?? undefined,
-    instagram: g.instagram ?? undefined,
-    tiktok: g.tiktok ?? undefined,
-  });
   return {
     whatsappMotor: s.whatsappMotor,
     whatsappPhone: s.whatsappPhone,
     email: s.email,
     hours: (s.hours ?? []).map((h) => ({ days: h.days, time: h.time })),
-    socials: { sarawak: social(s.sarawak), kl: social(s.kl) },
+    socials: (s.socials ?? []).map((g) => ({
+      label: g.label,
+      facebook: g.facebook || undefined,
+      instagram: g.instagram || undefined,
+      tiktok: g.tiktok || undefined,
+    })),
     reviewsProfileUrl: s.reviewsProfileUrl ?? undefined,
     copyright: s.copyright,
   } satisfies SiteSettings;
@@ -403,9 +428,36 @@ export const getHeroSlides = cached("homepage", [TAGS.homepage, TAGS.media, TAGS
   );
 });
 
-export const getSmartphonePage = cached("smartphone-page", [TAGS["smartphone-page"], TAGS.media], async (locale: Locale = "en") => {
+export const getSmartphonePage = cached("smartphone-page", [TAGS["smartphone-page"], TAGS.media, TAGS.branches], async (locale: Locale = "en"): Promise<SmartphonePageContent> => {
   const g = await (await payload()).findGlobal({ slug: "smartphone-page", depth: 1, locale });
+  const d = pageDefaults(locale).smartphonePage;
+  const c = g.collection;
   return {
+    notice: str(g.notice, d.notice),
+    hero: {
+      eyebrow: str(g.hero?.eyebrow, d.hero.eyebrow),
+      title: str(g.hero?.title, d.hero.title),
+      lead: str(g.hero?.lead, d.hero.lead),
+      ctaLabel: str(g.hero?.ctaLabel, d.hero.ctaLabel),
+      desktop: url(g.hero?.desktop),
+      mobile: url(g.hero?.mobile),
+    },
+    collection: {
+      kicker: str(c?.kicker, d.collection.kicker),
+      title: str(c?.title, d.collection.title),
+      lead: str(c?.lead, d.collection.lead),
+      branchCode: c?.branch && typeof c.branch === "object" ? c.branch.code : undefined,
+      hours: str(c?.hours, d.collection.hours),
+      phones: str(c?.phones, d.collection.phones),
+      bring: str(c?.bring, d.collection.bring),
+      ctaLabel: str(c?.ctaLabel, d.collection.ctaLabel),
+      mapQuery: str(c?.mapQuery, d.collection.mapQuery),
+    },
+    finalCta: {
+      title: str(g.finalCta?.title, d.finalCta.title),
+      body: str(g.finalCta?.body, d.finalCta.body),
+      ctaLabel: str(g.finalCta?.ctaLabel, d.finalCta.ctaLabel),
+    },
     financing: (g.financing ?? []).map((f) => ({
       name: f.name,
       logo: url(f.logo),
@@ -414,7 +466,217 @@ export const getSmartphonePage = cached("smartphone-page", [TAGS["smartphone-pag
     })),
     steps: (g.steps ?? []).map((s) => ({ title: s.title, icon: s.icon })),
     why: (g.why ?? []).map((s) => ({ title: s.title, icon: s.icon })),
-  } satisfies SmartphonePageContent;
+  };
+});
+
+export const getNavigation = cached("navigation", [TAGS.navigation, TAGS.media], async (locale: Locale = "en"): Promise<NavigationContent> => {
+  const g = await (await payload()).findGlobal({ slug: "navigation", depth: 1, locale });
+  const d = pageDefaults(locale).navigation;
+  const h = g.header;
+  const f = g.footer;
+  return {
+    header: {
+      logo: img(h?.logo),
+      menu: list(
+        h?.menu,
+        (m) => ({ label: m.label, href: m.link, children: links(m.children, []) }),
+        d.header.menu.map((m) => ({ label: m.label, href: m.link, children: links(m.children, []) })),
+      ),
+      searchPlaceholder: str(h?.searchPlaceholder, d.header.searchPlaceholder),
+    },
+    footer: {
+      logo: img(f?.logo),
+      blurb: str(f?.blurb, d.footer.blurb),
+      showSocials: f?.showSocials ?? true,
+      navigateTitle: str(f?.navigateTitle, d.footer.navigateTitle),
+      navigateLinks: links(f?.navigateLinks, d.footer.navigateLinks),
+      hoursTitle: str(f?.hoursTitle, d.footer.hoursTitle),
+      resourcesTitle: str(f?.resourcesTitle, d.footer.resourcesTitle),
+      resourcesLinks: links(f?.resourcesLinks, d.footer.resourcesLinks),
+    },
+  };
+});
+
+export const getHomepage = cached(
+  "homepage-sections",
+  [TAGS.homepage, TAGS.media, TAGS.brands],
+  async (locale: Locale = "en"): Promise<HomepageContent> => {
+    const g = await (await payload()).findGlobal({
+      slug: "homepage",
+      // 2 reaches the logos of the brands on the logo wall; products only need their slug
+      depth: 2,
+      locale,
+      populate: {
+        motorcycles: { slug: true },
+        "rider-gear": { slug: true },
+        accessories: { slug: true },
+      },
+    });
+    const d = pageDefaults(locale).homepage;
+    const heading = (
+      v: { kicker?: string | null; title?: string | null; lead?: string | null } | undefined,
+      dv: { kicker: string; title: string; lead?: string },
+    ) => ({
+      kicker: str(v?.kicker, dv.kicker),
+      title: str(v?.title, dv.title),
+      lead: dv.lead === undefined ? undefined : str(v?.lead, dv.lead),
+    });
+    const { categories: cat, brandWall: bw, services: sv, arrivals: ar, whyUs: wu, howItWorks: hw, cta } = g;
+
+    return {
+      categories: {
+        ...heading(cat, d.categories),
+        seeMore: str(cat?.seeMoreLabel, d.categories.seeMoreLabel),
+        cards: list(
+          cat?.cards,
+          (c) => ({ title: c.title, blurb: c.blurb ?? "", href: c.link, image: url(c.image) }),
+          d.categories.cards.map((c) => ({ title: c.title, blurb: c.blurb, href: c.link })),
+        ),
+      },
+      brandWall: {
+        ...heading(bw, d.brandWall),
+        searchPlaceholder: str(bw?.searchPlaceholder, d.brandWall.searchPlaceholder),
+        keywords: (bw?.keywords ?? []).map((k) => ({
+          label: k.keyword,
+          sub: k.description ?? "",
+          href: localeHref(locale, k.link),
+        })),
+        brands: bw?.logos?.length
+          ? bw.logos
+              .filter((b) => typeof b === "object")
+              .map((b): Brand => ({ name: b.name, logo: url(b.logo), href: `/${b.catalogue}` as Brand["href"] }))
+          : null,
+      },
+      services: {
+        ...heading(sv, d.services),
+        whatsappLabel: str(sv?.whatsappLabel, d.services.whatsappLabel),
+        items: list(
+          sv?.items,
+          (i) => ({
+            title: i.title,
+            points: i.points ?? [],
+            image: img(i.image),
+            imageAlt: i.imageAlt ?? "",
+            message: i.message ?? "",
+            linkLabel: i.linkLabel ?? "",
+            href: i.link ?? "",
+          }),
+          d.services.items.map(({ link, ...i }) => ({ ...i, href: link })),
+        ),
+      },
+      arrivals: {
+        ...heading(ar, d.arrivals),
+        viewAll: str(ar?.viewAllLabel, d.arrivals.viewAllLabel),
+        bikesTitle: str(ar?.bikesTitle, d.arrivals.bikesTitle),
+        bikesHref: str(ar?.bikesLink, d.arrivals.bikesLink),
+        gearTitle: str(ar?.gearTitle, d.arrivals.gearTitle),
+        gearHref: str(ar?.gearLink, d.arrivals.gearLink),
+        bikeSlugs: (ar?.bikes ?? []).flatMap((b) => (typeof b === "object" ? [b.slug] : [])),
+        gear: (ar?.gear ?? []).flatMap((r) =>
+          typeof r.value === "object" ? [{ collection: r.relationTo, slug: r.value.slug }] : [],
+        ),
+      },
+      whyUs: {
+        ...heading(wu, d.whyUs),
+        items: list(wu?.items, (i) => ({ title: i.title, body: i.body ?? "", icon: i.icon }), d.whyUs.items),
+      },
+      howItWorks: {
+        ...heading(hw, d.howItWorks),
+        tabs: list(
+          hw?.tabs,
+          (t) => ({
+            label: t.label,
+            steps: (t.steps ?? []).map((s) => ({ title: s.title, body: s.body ?? "", icon: s.icon })),
+          }),
+          d.howItWorks.tabs,
+        ),
+      },
+      cta: {
+        title: str(cta?.title, d.cta.title),
+        body: str(cta?.body, d.cta.body),
+        ctaLabel: str(cta?.ctaLabel, d.cta.ctaLabel),
+        message: str(cta?.message, d.cta.message),
+        secondaryLabel: str(cta?.secondaryLabel, d.cta.secondaryLabel),
+        secondaryHref: str(cta?.secondaryLink, d.cta.secondaryLink),
+      },
+    };
+  },
+);
+
+export type ShopPageKey = "motorcycles" | "riderGear" | "accessories";
+
+export const getShopPage = cached("shop-pages", [TAGS["shop-pages"]], async (key: ShopPageKey, locale: Locale = "en") => {
+  const g = await (await payload()).findGlobal({ slug: "shop-pages", locale });
+  const d = pageDefaults(locale).shopPages[key];
+  // The three tabs share one shape; only the choice of `source` differs
+  const page = g[key] as
+    | { intro?: string | null; filters?: NonNullable<NonNullable<typeof g.motorcycles>["filters"]> | null }
+    | undefined;
+  return {
+    intro: str(page?.intro, d.intro),
+    filters: list(
+      page?.filters,
+      (f): FilterSpec => ({
+        title: f.title,
+        source: f.source,
+        options: (f.options ?? []).map((o) => ({
+          label: o.label ?? undefined,
+          value: o.value ?? undefined,
+          min: o.min ?? undefined,
+          max: o.max ?? undefined,
+        })),
+      }),
+      d.filters as FilterSpec[],
+    ),
+  };
+});
+
+export const getSellPage = cached("sell-page", [TAGS["sell-page"], TAGS.media], async (locale: Locale = "en"): Promise<SellPageContent> => {
+  const g = await (await payload()).findGlobal({ slug: "sell-page", depth: 1, locale });
+  const d = pageDefaults(locale).sellPage;
+  const { hero: h, requirements: r, branches: b, finalCta: c } = g;
+  return {
+    hero: {
+      eyebrow: str(h?.eyebrow, d.hero.eyebrow),
+      title: str(h?.title, d.hero.title),
+      lead: str(h?.lead, d.hero.lead),
+      image: img(h?.image),
+      imageAlt: str(h?.imageAlt, d.hero.imageAlt),
+      sellLabel: str(h?.sellLabel, d.hero.sellLabel),
+      tradeInLabel: str(h?.tradeInLabel, d.hero.tradeInLabel),
+      sellMessage: str(h?.sellMessage, d.hero.sellMessage),
+      tradeInMessage: str(h?.tradeInMessage, d.hero.tradeInMessage),
+    },
+    steps: list(g.steps, (s) => ({ title: s.title, body: s.body ?? "" }), d.steps),
+    requirements: {
+      kicker: str(r?.kicker, d.requirements.kicker),
+      title: str(r?.title, d.requirements.title),
+      lead: str(r?.lead, d.requirements.lead),
+      items: list(r?.items, (i) => ({ title: i.title, body: i.body ?? "", icon: i.icon }), d.requirements.items),
+    },
+    branches: {
+      kicker: str(b?.kicker, d.branches.kicker),
+      title: str(b?.title, d.branches.title),
+      lead: str(b?.lead, d.branches.lead),
+    },
+    finalCta: {
+      title: str(c?.title, d.finalCta.title),
+      body: str(c?.body, d.finalCta.body),
+      ctaLabel: str(c?.ctaLabel, d.finalCta.ctaLabel),
+    },
+  };
+});
+
+export const getAboutPage = cached("about-page", [TAGS["about-page"], TAGS.media], async (locale: Locale = "en"): Promise<AboutPageContent> => {
+  const g = await (await payload()).findGlobal({ slug: "about-page", depth: 1, locale });
+  const d = pageDefaults(locale).aboutPage;
+  return {
+    eyebrow: str(g.eyebrow, d.eyebrow),
+    title: str(g.title, d.title),
+    intro: paragraphs(str(g.intro, d.intro)),
+    image: img(g.image),
+    imageAlt: str(g.imageAlt, d.imageAlt),
+  };
 });
 
 export const getLegalPages = cached("legal-pages", [TAGS["legal-pages"]], async (locale: Locale = "en") => {

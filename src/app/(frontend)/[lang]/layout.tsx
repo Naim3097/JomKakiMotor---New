@@ -7,7 +7,7 @@ import { CartProvider } from "@/components/CartContext";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import JsonLd from "@/components/JsonLd";
 import { SiteProvider } from "@/components/SiteContext";
-import { getBranches, getSearchIndex, getSiteSettings } from "@/lib/cms";
+import { getBranches, getNavigation, getSearchIndex, getSiteSettings } from "@/lib/cms";
 import { I18nProvider } from "@/components/I18nContext";
 import { getDictionary, LOCALE_TAG } from "@/i18n";
 import { langParams, pageMetadata, resolveLang } from "@/i18n/server";
@@ -44,10 +44,11 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const lang = await resolveLang(params);
   const dict = getDictionary(lang);
-  const [searchIndex, site, branches] = await Promise.all([
+  const [searchIndex, site, branches, nav] = await Promise.all([
     getSearchIndex(lang),
     getSiteSettings(lang),
     getBranches(),
+    getNavigation(lang),
   ]);
   return (
     <html
@@ -59,9 +60,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <I18nProvider lang={lang} dict={dict}>
         <SiteProvider settings={site}>
           <CartProvider>
-            <Header searchIndex={searchIndex} />
+            <Header searchIndex={searchIndex} nav={nav.header} />
             <main className="flex-1">{children}</main>
-            <Footer site={site} lang={lang} />
+            <Footer site={site} nav={nav.footer} lang={lang} />
             <WhatsAppFab />
           </CartProvider>
         </SiteProvider>

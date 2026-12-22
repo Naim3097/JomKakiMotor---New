@@ -75,8 +75,8 @@ is no longer needed and can be deleted from the repository.
 | Section | What's there |
 |---|---|
 | **Catalogue** | Motorcycles, Rider Gear, Accessories, Smartphones, Brands, Financing partners |
-| **Content** | Homepage (sliding banner), Smartphone page, Blog posts, FAQs, Reviews, Media |
-| **Settings** | Site settings (WhatsApp numbers, email, hours, socials, copyright), Branches and sales staff, Legal pages |
+| **Content** | Homepage (sliding banner and every section below it), Shop pages (intro text and filters), Sell page, Smartphone page, About page, Blog posts, FAQs, Reviews, Media |
+| **Settings** | Header & footer (menu, search hint, footer text and links), Site settings (WhatsApp numbers, email, hours, branch social accounts, copyright), Branches and sales staff, Legal pages |
 | **Admin** | Users |
 
 - **Roles.** *Admin* can do everything, including managing users and the
@@ -103,7 +103,25 @@ is no longer needed and can be deleted from the repository.
   description (alt text) — it is read out by screen readers and used by
   Google.
 - **Brands.** The *order* number sets the brand-wall and filter order.
-  Brands at order 100 or above are hidden from the brand wall.
+  Brands at order 100 or above are hidden from the brand wall, unless the
+  homepage's *Brands & search* tab picks the logos itself.
+- **Page sections.** Each homepage section has its own tab under
+  *Content → Homepage*; the Sell, Smartphone and About pages have their own
+  entries. A text box left empty shows the original wording, and an empty
+  picture keeps the original artwork, so clearing a field never leaves a
+  gap on the page.
+- **Shop filters.** *Content → Shop pages* sets each listing's intro text
+  and its filter groups: rename a group, reorder, add or remove groups and
+  options. A group filters by one property (brand, type, size, price…).
+  Price, deposit, year and engine size options are From–To ranges; the rest
+  match the word written on the products (a product's *Type* is free text,
+  so a new type such as "Adventure" only needs typing on the product and
+  adding as an option). An option no product matches is hidden. Leaving a
+  group's options empty lists every value found on the products.
+- **Branch social accounts.** *Site settings → Social* holds one row per
+  branch or region; every row shows in the footer. New branches themselves
+  go under *Settings → Branches* and appear in the Sell page list and map,
+  the Contact page and the About page.
 
 ---
 
@@ -144,7 +162,10 @@ npm run payload -- migrate:create <short-name>
 | `src/payload/revalidate.ts` | Refreshes cached pages when content is saved |
 | `src/migrations/` | Database migrations, applied on every Vercel build |
 | `src/lib/cms.ts` | Every read the public site makes from the CMS |
-| `src/lib/config.ts` | Site address, name and navigation (fixed in code) |
+| `src/lib/config.ts` | Site address and name (fixed in code) |
+| `src/lib/pageDefaults.ts` | Original wording of the editable page sections, shown while a CMS field is empty |
+| `src/lib/filters.ts` | Turns the Shop pages filter setup into the listing's tick boxes |
+| `src/payload/fillPageContent.ts` | Fills empty page sections with the original wording (run by the `editable_pages` migration and `npm run seed`) |
 | `src/i18n/` | Languages and the fixed page wording in English and Bahasa Malaysia (`messages/*.ts`) |
 | `src/proxy.ts` | Serves English at the plain address and Malay under `/ms` |
 | `src/app/(frontend)/[lang]/` | Public pages (one set, rendered per language) |
@@ -162,8 +183,10 @@ npm run payload -- migrate:create <short-name>
 ## Still open
 
 - **Bahasa Malaysia review.** All Malay wording is a draft for the client
-  to check: the page text in `src/i18n/messages/*.ts` (a developer edits
-  these) and the CMS drafts (editable in the admin). Product descriptions,
+  to check: the CMS drafts (editable in the admin, including every page
+  section listed above) and the remaining fixed text in
+  `src/i18n/messages/*.ts` (buttons, labels, page titles; a developer
+  edits these). Product descriptions,
   blog posts and legal notices still need translating in the CMS.
 - **Reviews.** The ten design-time sample reviews were not imported. The
   homepage reviews section appears once real reviews are added under

@@ -54,50 +54,51 @@ function StepIconBadge({ icon }: { icon: StepIcon }) {
   );
 }
 
-/** Step icons per flow, in step order; the wording is in t.home.howItWorks. */
-const FLOW_ICONS = {
-  buy: ["form", "evaluate", "sign", "key"],
-  sell: ["calendar", "inspect", "offer", "paid"],
-  tradeIn: ["calendar", "bike", "documents", "showroom"],
-} as const satisfies Record<string, readonly StepIcon[]>;
-
-type FlowKey = keyof typeof FLOW_ICONS;
-
-export default function HowItWorks() {
+/**
+ * Tabs and steps from the CMS (Homepage → How it works). An icon name the
+ * code does not know falls back to the form icon rather than drawing nothing.
+ */
+export default function HowItWorks({
+  tabs,
+}: {
+  tabs: { label: string; steps: { title: string; body: string; icon: string }[] }[];
+}) {
   const { t } = useI18n();
   const copy = t.home.howItWorks;
-  const [active, setActive] = useState<FlowKey>("buy");
+  const [active, setActive] = useState(0);
+  const current = tabs[active] ?? tabs[0];
+  if (!current) return null;
 
   return (
     <div>
-      <div role="tablist" aria-label={copy.tablistLabel} className="flex gap-8 border-b border-line">
-        {(Object.keys(FLOW_ICONS) as FlowKey[]).map((key) => (
+      <div role="tablist" aria-label={copy.tablistLabel} className="flex flex-wrap gap-x-8 gap-y-2 border-b border-line">
+        {tabs.map((tab, i) => (
           <button
-            key={key}
+            key={i}
             role="tab"
-            aria-selected={active === key}
-            onClick={() => setActive(key)}
+            aria-selected={active === i}
+            onClick={() => setActive(i)}
             className={`-mb-px border-b-2 pb-3 text-[15px] font-semibold transition-colors ${
-              active === key
+              active === i
                 ? "border-brand text-ink"
                 : "border-transparent text-muted hover:text-ink"
             }`}
           >
-            {copy.tabs[key]}
+            {tab.label}
           </button>
         ))}
       </div>
       <div role="tabpanel" className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-        {copy.steps[active].map((step, i) => (
-          <div key={step.title}>
+        {current.steps.map((step, i) => (
+          <div key={`${active}-${i}`}>
             <div className="flex items-center gap-3">
-              <StepIconBadge icon={FLOW_ICONS[active][i]} />
+              <StepIconBadge icon={step.icon in STEP_ICONS ? (step.icon as StepIcon) : "form"} />
               <span className="font-display text-lg font-semibold tracking-[-0.02em] text-brand/40">
-                0{i + 1}
+                {String(i + 1).padStart(2, "0")}
               </span>
             </div>
             <h3 className="mt-4 text-base font-semibold text-ink">{step.title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>
+            {step.body && <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>}
           </div>
         ))}
       </div>

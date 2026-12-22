@@ -20,9 +20,9 @@ export const Accessories: CollectionConfig = {
     typeField: {
       name: "accessoryType",
       label: "Accessory type",
-      type: "select",
+      type: "text",
       required: true,
-      options: ["Sport Rims", "Fork Lay"],
+      admin: { description: "e.g. Sport Rims, Fork Lay. The Type filter matches this." },
     },
     extraDetails: [
       {

@@ -33,6 +33,7 @@ import {
 } from "./seed-data/data/faqs";
 import { HERO_SLIDES } from "./seed-data/data/heroSlides";
 import { applyMalay } from "./malay";
+import { fillPageContent } from "../src/payload/fillPageContent";
 import { DISCLAIMER_NOTICE, PRIVACY_NOTICE, type LegalBlock } from "./seed-data/data/legal";
 import { MOTORCYCLES } from "./seed-data/data/motorcycles";
 import { PHONE_FINANCING, PHONE_MODELS, PHONE_STEPS, PHONE_WHY } from "./seed-data/data/phones";
@@ -394,8 +395,8 @@ async function main() {
       whatsappPhone: WHATSAPP_IPHONE,
       email: EMAIL,
       hours: HOURS,
-      sarawak: SOCIALS.sarawak,
-      kl: SOCIALS.kl,
+      // Footer order: KL & Selangor, then Sarawak
+      socials: [SOCIALS.kl, SOCIALS.sarawak],
       reviewsProfileUrl: REVIEWS_PROFILE_URL,
       copyright: COPYRIGHT,
     },
@@ -452,6 +453,8 @@ async function main() {
 
   // Bahasa Malaysia drafts of the FAQs, banners, hours and smartphone page
   await applyMalay(payload);
+  // Header & footer, homepage sections, shop filters, Sell/Smartphone/About pages
+  await fillPageContent(payload);
 
   log(`done — ${media.size} images uploaded`);
   if (missing.length) {

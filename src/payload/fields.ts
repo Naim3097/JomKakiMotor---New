@@ -291,3 +291,99 @@ export const inventoryTab = (variant: StockVariant): Tab => ({
     },
   ],
 });
+
+/**
+ * A link set by an editor: a page on this site ("/motorcycles") or a full
+ * web address. Site paths follow the visitor's language on the public site.
+ */
+export const linkField = (name = "link", label = "Link"): Field => ({
+  name,
+  label,
+  type: "text",
+  admin: { description: "A page on this site, e.g. /motorcycles, or a full web address." },
+});
+
+/** A list of labelled links (footer columns, menu dropdowns). */
+export const linkListField = (name: string, label: string, description?: string): Field => ({
+  name,
+  label,
+  type: "array",
+  labels: { singular: "Link", plural: label },
+  admin: { initCollapsed: true, description },
+  fields: [
+    {
+      type: "row",
+      fields: [
+        { name: "label", type: "text", required: true, localized: true, admin: { width: "50%" } },
+        { ...linkField(), required: true, admin: { width: "50%", description: "e.g. /motorcycles" } } as Field,
+      ],
+    },
+  ],
+});
+
+/** Step icons the How It Works tabs can draw — keys of STEP_ICONS in components/HowItWorks. */
+export const STEP_ICON_OPTIONS = [
+  "form",
+  "evaluate",
+  "sign",
+  "key",
+  "calendar",
+  "inspect",
+  "offer",
+  "paid",
+  "bike",
+  "documents",
+  "showroom",
+];
+
+/** An image upload that falls back to the built-in artwork while empty. */
+export const imageField = (name: string, label: string, description?: string): Field => ({
+  name,
+  label,
+  type: "upload",
+  relationTo: "media",
+  admin: {
+    description: description ?? "Leave empty to keep the current picture.",
+  },
+});
+
+/** Kicker, title and optional lead line above a section. */
+export const headingFields = (opts: { lead?: boolean } = {}): Field[] => [
+  {
+    type: "row",
+    fields: [
+      {
+        name: "kicker",
+        label: "Small heading",
+        type: "text",
+        localized: true,
+        admin: { width: "40%", description: "Orange line above the title." },
+      },
+      { name: "title", type: "text", localized: true, admin: { width: "60%" } },
+    ],
+  },
+  ...(opts.lead ? [{ name: "lead", label: "Intro line", type: "textarea", localized: true } as Field] : []),
+];
+
+/** Orange closing banner: title, line of text and the WhatsApp button. */
+export const ctaBannerFields = (opts: { message?: boolean } = {}): Field[] => [
+  { name: "title", type: "text", localized: true },
+  { name: "body", label: "Text", type: "textarea", localized: true },
+  {
+    type: "row",
+    fields: [
+      { name: "ctaLabel", label: "Button label", type: "text", localized: true, admin: { width: "50%" } },
+      ...(opts.message
+        ? [
+            {
+              name: "message",
+              label: "Pre-filled WhatsApp message",
+              type: "text",
+              localized: true,
+              admin: { width: "50%" },
+            } as Field,
+          ]
+        : []),
+    ],
+  },
+];

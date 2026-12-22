@@ -50,7 +50,7 @@ export const productBase = ({
                 required: true,
                 admin: { width: "34%" },
               },
-              { ...typeField, admin: { width: "33%" } } as Field,
+              { ...typeField, admin: { ...(typeField as { admin?: object }).admin, width: "33%" } } as Field,
               {
                 name: "price",
                 type: "number",

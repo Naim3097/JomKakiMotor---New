@@ -42,7 +42,7 @@ export default async function ShareRow({
       // Instagram has no web share intent — links to the profile per client
       // list. Read from Site settings so a handle change cannot leave this behind.
       label: t.instagram,
-      href: socials.sarawak.instagram ?? "https://www.instagram.com/jomkakirider",
+      href: socials.find((s) => s.instagram)?.instagram ?? "https://www.instagram.com/jomkakirider",
       icon: <InstagramIcon />,
     },
     ...(variant === "full"

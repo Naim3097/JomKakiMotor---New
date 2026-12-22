@@ -14,23 +14,6 @@ const waNumber = (name: string, label: string, description: string): Field => ({
       : "Use the format 60XXXXXXXXX — digits only, starting with 60.",
 });
 
-const socialGroup = (name: string, label: string): Field => ({
-  name,
-  label,
-  type: "group",
-  fields: [
-    { name: "label", type: "text", required: true },
-    {
-      type: "row",
-      fields: [
-        { name: "facebook", type: "text", admin: { width: "33%" } },
-        { name: "instagram", type: "text", admin: { width: "33%" } },
-        { name: "tiktok", label: "TikTok", type: "text", admin: { width: "34%" } },
-      ],
-    },
-  ],
-});
-
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
   label: "Site settings",
@@ -80,8 +63,37 @@ export const SiteSettings: GlobalConfig = {
         {
           label: "Social",
           fields: [
-            socialGroup("sarawak", "Sarawak accounts"),
-            socialGroup("kl", "KL & Selangor accounts"),
+            {
+              name: "socials",
+              label: "Branch accounts",
+              type: "array",
+              labels: { singular: "Branch account", plural: "Branch accounts" },
+              admin: {
+                initCollapsed: true,
+                description:
+                  "One row per branch or region with its own pages. Each shows in the footer, in this order.",
+              },
+              fields: [
+                {
+                  name: "label",
+                  label: "Account name",
+                  type: "text",
+                  required: true,
+                  admin: {
+                    description:
+                      "e.g. JomKaki Rider Sarawak. The footer shows it without “JomKaki Rider”.",
+                  },
+                },
+                {
+                  type: "row",
+                  fields: [
+                    { name: "facebook", type: "text", admin: { width: "33%" } },
+                    { name: "instagram", type: "text", admin: { width: "33%" } },
+                    { name: "tiktok", label: "TikTok", type: "text", admin: { width: "34%" } },
+                  ],
+                },
+              ],
+            },
             {
               name: "reviewsProfileUrl",
               label: "Google reviews link",

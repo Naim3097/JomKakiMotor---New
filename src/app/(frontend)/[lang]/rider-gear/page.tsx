@@ -3,7 +3,9 @@ import type { ListingItem } from "@/components/CatalogueClient";
 import { fmt, getDictionary } from "@/i18n";
 import { pageMetadata, resolveLang } from "@/i18n/server";
 import { newestArrivals } from "@/lib/catalog";
-import { getRiderGear } from "@/lib/cms";
+import { buildFacets, type SourceValue } from "@/lib/filters";
+import { getBrands, getRiderGear, getShopPage } from "@/lib/cms";
+import type { GearItem } from "@/lib/types";
 
 export async function generateMetadata(props: PageProps<"/[lang]/rider-gear">) {
   const lang = await resolveLang(props.params);
@@ -14,14 +16,29 @@ export async function generateMetadata(props: PageProps<"/[lang]/rider-gear">) {
   });
 }
 
-const priceBand = (p: number) =>
-  p < 100 ? "Under RM100" : p <= 500 ? "RM100 – RM500" : "Over RM500";
+/** What each filter source reads from a gear item (Content → Shop pages). */
+const read = (g: GearItem, source: string): SourceValue =>
+  ({
+    brand: g.brand,
+    type: g.gearType,
+    size: g.sizes ?? [],
+    price: g.price,
+    availability: g.availability,
+  })[source];
 
 export default async function RiderGearPage(props: PageProps<"/[lang]/rider-gear">) {
   const lang = await resolveLang(props.params);
   const dict = getDictionary(lang);
   const t = dict.catalogue;
-  const gear = await getRiderGear(lang);
+  const [gear, brands, page] = await Promise.all([
+    getRiderGear(lang),
+    getBrands(),
+    getShopPage("riderGear", lang),
+  ]);
+  const { facets, facetValues } = buildFacets(page.filters, gear, read, {
+    order: { brand: brands.map((b) => b.name) },
+    labels: { availability: dict.common.availability },
+  });
   const items: ListingItem[] = gear.map((g) => ({
     id: g.slug,
     product: {
@@ -36,38 +53,18 @@ export default async function RiderGearPage(props: PageProps<"/[lang]/rider-gear
     },
     price: g.price,
     arrival: g.arrival,
-    facetValues: {
-      type: g.gearType,
-      brand: g.brand,
-      size: (g.sizes ?? []).join("|"),
-      price: priceBand(g.price),
-    },
+    facetValues: facetValues(g),
   }));
 
   return (
     <CatalogueShell
       lang={lang}
       title={dict.common.categories["rider-gear"].label}
-      blurb={t.riderGear.blurb}
+      blurb={page.intro}
       path="/rider-gear"
       items={items}
       newestIds={newestArrivals(gear, 3).map((g) => g.slug)}
-      facets={[
-        /* Option lists fixed by Client Comments R2 slide 17 */
-        { key: "brand", label: t.facets.brand, options: ["KYT", "ARC", "Yamaha", "SGV", "BOGO"] },
-        {
-          key: "type",
-          label: t.facets.type,
-          options: ["Helmet", "Helmet Spoiler", "Helmet Visor", "Raincoat"],
-        },
-        { key: "size", label: t.facets.size, options: ["M", "L", "XL", "XXL"] },
-        {
-          key: "price",
-          label: t.facets.price,
-          options: ["Under RM100", "RM100 – RM500", "Over RM500"],
-          optionLabels: t.priceBands,
-        },
-      ]}
+      facets={facets}
     />
   );
 }

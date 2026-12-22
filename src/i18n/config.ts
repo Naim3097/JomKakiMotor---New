@@ -22,6 +22,14 @@ export function localePath(lang: Locale, path: string): string {
   return path === "/" ? `/${lang}` : `/${lang}${path}`;
 }
 
+/**
+ * A link typed in the CMS, for the given language: site paths ("/sell")
+ * follow the visitor's language, full addresses stay as typed.
+ */
+export function localeHref(lang: Locale, href: string): string {
+  return href.startsWith("/") && !href.startsWith("//") ? localePath(lang, href) : href;
+}
+
 /** The language-neutral path of a browser pathname: "/ms/faq" → "/faq". */
 export function stripLocale(pathname: string): string {
   for (const l of LOCALES) {

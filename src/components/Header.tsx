@@ -7,16 +7,24 @@ import CartLink from "./CartLink";
 import Logo from "./Logo";
 import SearchBox from "./SearchBox";
 import { ChevronDown } from "./icons";
-import { NAV_LINKS } from "@/lib/config";
-import { localePath, stripLocale } from "@/i18n";
+import { localeHref, localePath, stripLocale } from "@/i18n";
 import { useI18n } from "./I18nContext";
 import type { SearchEntry } from "@/lib/catalog";
+import type { NavigationContent } from "@/lib/types";
 
-export default function Header({ searchIndex }: { searchIndex: SearchEntry[] }) {
+/** Menu, logo and search hint come from Header & footer in the CMS. */
+export default function Header({
+  searchIndex,
+  nav,
+}: {
+  searchIndex: SearchEntry[];
+  nav: NavigationContent["header"];
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [shopOpen, setShopOpen] = useState(false);
-  const { lang, t, href } = useI18n();
-  const nav = t.common.nav;
+  // Which mobile dropdown is expanded, by menu position
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const { lang, t } = useI18n();
+  const href = (link: string) => localeHref(lang, link);
   // Same page in the other language
   const other = lang === "en" ? "ms" : "en";
   const switchHref = localePath(other, stripLocale(usePathname() ?? "/"));
@@ -24,29 +32,29 @@ export default function Header({ searchIndex }: { searchIndex: SearchEntry[] }) 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 py-4 sm:px-8 xl:gap-6">
-        <Logo className="shrink-0" />
+        <Logo className="shrink-0" image={nav.logo} />
 
         {/* Desktop nav */}
         <nav className="hidden flex-1 items-center gap-0.5 lg:flex xl:gap-1" aria-label={t.common.header.mainNav}>
-          {NAV_LINKS.map((link) =>
-            link.children ? (
-              <div key={link.key} className="group relative">
+          {nav.menu.map((link, i) =>
+            link.children.length ? (
+              <div key={i} className="group relative">
                 <Link
                   href={href(link.href)}
                   className="flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-ink/70 transition-colors hover:text-ink xl:px-3"
                 >
-                  {nav[link.key]}
+                  {link.label}
                   <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                 </Link>
                 <div className="invisible absolute left-0 top-full pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                   <ul className="w-52 rounded-lg border border-line bg-paper py-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
-                    {link.children.map((c) => (
-                      <li key={c.href}>
+                    {link.children.map((c, j) => (
+                      <li key={j}>
                         <Link
                           href={href(c.href)}
                           className="block px-4 py-2.5 text-sm font-medium text-ink/80 transition-colors hover:bg-surface hover:text-ink"
                         >
-                          {nav[c.key]}
+                          {c.label}
                         </Link>
                       </li>
                     ))}
@@ -55,11 +63,11 @@ export default function Header({ searchIndex }: { searchIndex: SearchEntry[] }) 
               </div>
             ) : (
               <Link
-                key={link.key}
+                key={i}
                 href={href(link.href)}
                 className="whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-ink/70 transition-colors hover:text-ink xl:px-3"
               >
-                {nav[link.key]}
+                {link.label}
               </Link>
             )
           )}
@@ -67,7 +75,7 @@ export default function Header({ searchIndex }: { searchIndex: SearchEntry[] }) 
 
         {/* Search needs room the nav claims at lg — restore it at xl */}
         <div className="ml-auto hidden w-56 xl:block xl:w-64">
-          <SearchBox index={searchIndex} />
+          <SearchBox index={searchIndex} placeholder={nav.searchPlaceholder} />
         </div>
 
         {/* Cart (R2 slide 2) */}
@@ -111,33 +119,33 @@ export default function Header({ searchIndex }: { searchIndex: SearchEntry[] }) 
       {mobileOpen && (
         <div className="border-t border-line bg-paper px-5 pb-6 lg:hidden">
           <div className="py-4">
-            <SearchBox index={searchIndex} />
+            <SearchBox index={searchIndex} placeholder={nav.searchPlaceholder} />
           </div>
           <nav aria-label={t.common.header.mobileNav}>
             <ul>
-              {NAV_LINKS.map((link) => (
-                <li key={link.key} className="border-b border-line last:border-0">
-                  {link.children ? (
+              {nav.menu.map((link, i) => (
+                <li key={i} className="border-b border-line last:border-0">
+                  {link.children.length ? (
                     <>
                       <button
                         type="button"
                         className="flex w-full items-center justify-between py-3.5 text-left text-base font-medium text-ink"
-                        aria-expanded={shopOpen}
-                        onClick={() => setShopOpen((v) => !v)}
+                        aria-expanded={openIndex === i}
+                        onClick={() => setOpenIndex((v) => (v === i ? null : i))}
                       >
-                        {nav[link.key]}
-                        <ChevronDown className={`h-4 w-4 transition-transform ${shopOpen ? "rotate-180" : ""}`} />
+                        {link.label}
+                        <ChevronDown className={`h-4 w-4 transition-transform ${openIndex === i ? "rotate-180" : ""}`} />
                       </button>
-                      {shopOpen && (
+                      {openIndex === i && (
                         <ul className="pb-3">
-                          {link.children.map((c) => (
-                            <li key={c.href}>
+                          {link.children.map((c, j) => (
+                            <li key={j}>
                               <Link
                                 href={href(c.href)}
                                 className="block py-2.5 pl-4 text-[15px] text-ink/70"
                                 onClick={() => setMobileOpen(false)}
                               >
-                                {nav[c.key]}
+                                {c.label}
                               </Link>
                             </li>
                           ))}
@@ -150,7 +158,7 @@ export default function Header({ searchIndex }: { searchIndex: SearchEntry[] }) 
                       className="block py-3.5 text-base font-medium text-ink"
                       onClick={() => setMobileOpen(false)}
                     >
-                      {nav[link.key]}
+                      {link.label}
                     </Link>
                   )}
                 </li>

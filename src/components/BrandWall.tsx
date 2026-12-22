@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import SearchBox from "./SearchBox";
-import { getDictionary, localePath, type Locale } from "@/i18n";
+import { localePath, type Locale } from "@/i18n";
 import type { SearchEntry } from "@/lib/catalog";
 import type { Brand } from "@/lib/types";
 
@@ -17,16 +17,17 @@ export default function BrandWall({
   searchIndex,
   brands,
   lang,
+  placeholder,
 }: {
   searchIndex: SearchEntry[];
   brands: Brand[];
   lang: Locale;
+  placeholder: string;
 }) {
-  const t = getDictionary(lang).home.brands;
   return (
     <div>
       <div className="w-full">
-        <SearchBox index={searchIndex} placeholder={t.searchPlaceholder} />
+        <SearchBox index={searchIndex} placeholder={placeholder} />
       </div>
       {/* Open logo wall — no cell borders (client feedback R5) */}
       <ul className="mt-8 grid grid-cols-3 gap-x-6 gap-y-4 sm:grid-cols-5">

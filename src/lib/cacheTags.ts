@@ -19,4 +19,8 @@ export const TAGS = {
   homepage: "cms:homepage",
   "smartphone-page": "cms:smartphone-page",
   "legal-pages": "cms:legal-pages",
+  navigation: "cms:navigation",
+  "shop-pages": "cms:shop-pages",
+  "sell-page": "cms:sell-page",
+  "about-page": "cms:about-page",
 } as const;

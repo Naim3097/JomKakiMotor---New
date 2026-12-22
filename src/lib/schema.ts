@@ -3,7 +3,6 @@ import { SITE_NAME, SITE_URL } from "@/lib/config";
 import type { Branch, SiteSettings } from "@/lib/types";
 
 export function organizationSchema(site: SiteSettings) {
-  const { sarawak, kl } = site.socials;
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -12,14 +11,7 @@ export function organizationSchema(site: SiteSettings) {
     url: SITE_URL,
     email: site.email,
     identifier: "202201045481 (1491178-H)",
-    sameAs: [
-      sarawak.facebook,
-      sarawak.instagram,
-      sarawak.tiktok,
-      kl.facebook,
-      kl.instagram,
-      kl.tiktok,
-    ].filter(Boolean),
+    sameAs: site.socials.flatMap((s) => [s.facebook, s.instagram, s.tiktok]).filter(Boolean),
   };
 }
 

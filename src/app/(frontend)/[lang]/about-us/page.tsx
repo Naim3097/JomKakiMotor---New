@@ -5,7 +5,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { LinkButton } from "@/components/Button";
 import CtaBanner from "@/components/CtaBanner";
 import LineIcon from "@/components/LineIcon";
-import { getBranches, getFinancingPartners } from "@/lib/cms";
+import { getAboutPage, getBranches, getFinancingPartners } from "@/lib/cms";
 import { getDictionary, localePath } from "@/i18n";
 import { pageMetadata, resolveLang } from "@/i18n/server";
 import aboutHero from "../../../../../public/brand/about-hero.jpg";
@@ -20,7 +20,11 @@ export default async function AboutPage(props: PageProps<"/[lang]/about-us">) {
   const lang = await resolveLang(props.params);
   const { common, info } = getDictionary(lang);
   const t = info.about;
-  const [branches, partners] = await Promise.all([getBranches(), getFinancingPartners()]);
+  const [branches, partners, page] = await Promise.all([
+    getBranches(),
+    getFinancingPartners(),
+    getAboutPage(lang),
+  ]);
   return (
     <>
       {/* Hero — hand-built section (not <Section>) so the client-supplied
@@ -38,11 +42,11 @@ export default async function AboutPage(props: PageProps<"/[lang]/about-us">) {
           />
           <div className="grid items-end gap-x-12 lg:grid-cols-[1fr_560px]">
             <div className="mt-10 max-w-3xl lg:pb-16">
-              <p className="eyebrow text-brand">{t.eyebrow}</p>
-              <h1 className="display-1 mt-4 text-ink">{t.title}</h1>
+              <p className="eyebrow text-brand">{page.eyebrow}</p>
+              <h1 className="display-1 mt-4 text-ink">{page.title}</h1>
               <div className="mt-8 max-w-2xl space-y-5 text-lg leading-relaxed text-muted">
-                {t.intro.map((para) => (
-                  <p key={para}>{para}</p>
+                {page.intro.map((para, i) => (
+                  <p key={i}>{para}</p>
                 ))}
               </div>
             </div>
@@ -55,8 +59,10 @@ export default async function AboutPage(props: PageProps<"/[lang]/about-us">) {
                 a section with no bottom padding keeps its base on the border
                 into the next section, so it only ever grows upward. */}
             <Image
-              src={aboutHero}
-              alt={t.heroAlt}
+              {...(page.image
+                ? { src: page.image.url, width: page.image.width ?? 1200, height: page.image.height ?? 1000 }
+                : { src: aboutHero })}
+              alt={page.imageAlt}
               priority
               sizes="(min-width: 1280px) 42vw, (min-width: 1024px) 592px, (min-width: 640px) 448px, 90vw"
               className="-mx-5 mt-12 w-[calc(100%+2.5rem)] max-w-none sm:mx-auto sm:w-full sm:max-w-md lg:mx-0 lg:mt-0 lg:w-[calc(100%+2rem)] lg:max-w-none xl:w-[calc(100%+2rem+(100vw-80rem)/2)] xl:max-w-[820px]"

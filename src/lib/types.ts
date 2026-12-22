@@ -1,13 +1,10 @@
 import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
 
-/** R2 slide 15 — client's type taxonomy for the motorcycle filter */
-export type MotorcycleType =
-  | "Underbone"
-  | "Scooter"
-  | "Cafe Racer"
-  | "Mini-sport"
-  | "Sport"
-  | "Naked";
+/**
+ * Free text in the CMS (e.g. "Underbone", "Scooter"), matched by the Type
+ * filter set up under Content → Shop pages.
+ */
+export type MotorcycleType = string;
 
 export interface Motorcycle {
   slug: string;
@@ -61,9 +58,11 @@ export interface StockRow {
   quantity: number;
 }
 
-export type GearType = "Helmet" | "Helmet Visor" | "Helmet Spoiler" | "Raincoat";
+/** Free text in the CMS, e.g. "Helmet", "Raincoat" */
+export type GearType = string;
 
-export type AccessoryType = "Sport Rims" | "Fork Lay";
+/** Free text in the CMS, e.g. "Sport Rims", "Fork Lay" */
+export type AccessoryType = string;
 
 export interface CatalogueProduct {
   slug: string;
@@ -133,7 +132,8 @@ export interface Branch {
   /** Fixed key from the CMS, e.g. "satok" */
   id: string;
   name: string;
-  region: "Sarawak" | "KL & Selangor";
+  /** Free text in the CMS, e.g. "Sarawak" */
+  region: string;
   address: string;
   mapUrl: string;
   staff: { name: string; whatsapp: string }[];
@@ -170,7 +170,8 @@ export interface SiteSettings {
   whatsappPhone: string;
   email: string;
   hours: { days: string; time: string }[];
-  socials: Record<"sarawak" | "kl", SocialSet>;
+  /** One set per branch or region, in footer order */
+  socials: SocialSet[];
   reviewsProfileUrl?: string;
   copyright: string;
 }
@@ -219,7 +220,144 @@ export interface PhoneFinancing {
 }
 
 export interface SmartphonePageContent {
+  notice: string;
+  hero: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    ctaLabel: string;
+    desktop?: string;
+    mobile?: string;
+  };
+  collection: SectionHeadingContent & {
+    /** Code of the branch picked in the CMS; empty for Satok */
+    branchCode?: string;
+    hours: string;
+    phones: string;
+    bring: string;
+    ctaLabel: string;
+    mapQuery: string;
+  };
+  finalCta: CtaBannerContent;
   financing: PhoneFinancing[];
   steps: { title: string; icon: string }[];
   why: { title: string; icon: string }[];
+}
+
+/** An uploaded image with what next/image needs to size it */
+export interface CmsImage {
+  url: string;
+  width?: number;
+  height?: number;
+  alt?: string;
+}
+
+/** A link from the CMS: a language-neutral site path ("/sell") or a full URL */
+export interface NavLink {
+  label: string;
+  href: string;
+}
+
+export interface NavigationContent {
+  header: {
+    logo?: CmsImage;
+    menu: (NavLink & { children: NavLink[] })[];
+    searchPlaceholder: string;
+  };
+  footer: {
+    logo?: CmsImage;
+    blurb: string;
+    showSocials: boolean;
+    navigateTitle: string;
+    navigateLinks: NavLink[];
+    hoursTitle: string;
+    resourcesTitle: string;
+    resourcesLinks: NavLink[];
+  };
+}
+
+export interface SectionHeadingContent {
+  kicker: string;
+  title: string;
+  lead?: string;
+}
+
+export interface HomepageContent {
+  categories: SectionHeadingContent & {
+    seeMore: string;
+    cards: { title: string; blurb: string; href: string; image?: string }[];
+  };
+  brandWall: SectionHeadingContent & {
+    searchPlaceholder: string;
+    /** Extra search results typed in the CMS, already in the page's language */
+    keywords: { label: string; sub: string; href: string }[];
+    /** Logo wall picked in the CMS; null for the default (every brand below order 100) */
+    brands: Brand[] | null;
+  };
+  services: SectionHeadingContent & {
+    whatsappLabel: string;
+    items: {
+      title: string;
+      points: string[];
+      image?: CmsImage;
+      imageAlt: string;
+      message: string;
+      linkLabel: string;
+      href: string;
+    }[];
+  };
+  arrivals: SectionHeadingContent & {
+    viewAll: string;
+    bikesTitle: string;
+    bikesHref: string;
+    gearTitle: string;
+    gearHref: string;
+    /** Picked in the CMS, in order; empty for the newest arrivals */
+    bikeSlugs: string[];
+    gear: { collection: "rider-gear" | "accessories"; slug: string }[];
+  };
+  whyUs: SectionHeadingContent & { items: { title: string; body: string; icon: string }[] };
+  howItWorks: SectionHeadingContent & {
+    tabs: { label: string; steps: { title: string; body: string; icon: string }[] }[];
+  };
+  cta: {
+    title: string;
+    body: string;
+    ctaLabel: string;
+    message: string;
+    secondaryLabel: string;
+    secondaryHref: string;
+  };
+}
+
+export interface CtaBannerContent {
+  title: string;
+  body: string;
+  ctaLabel: string;
+}
+
+export interface SellPageContent {
+  hero: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    image?: CmsImage;
+    imageAlt: string;
+    sellLabel: string;
+    tradeInLabel: string;
+    sellMessage: string;
+    tradeInMessage: string;
+  };
+  steps: { title: string; body: string }[];
+  requirements: SectionHeadingContent & { items: { title: string; body: string; icon: string }[] };
+  branches: SectionHeadingContent;
+  finalCta: CtaBannerContent;
+}
+
+export interface AboutPageContent {
+  eyebrow: string;
+  title: string;
+  intro: string[];
+  image?: CmsImage;
+  imageAlt: string;
 }

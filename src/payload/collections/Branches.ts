@@ -15,10 +15,9 @@ export const Branches: CollectionConfig = {
         { name: "name", type: "text", required: true, admin: { width: "50%" } },
         {
           name: "region",
-          type: "select",
+          type: "text",
           required: true,
-          options: ["Sarawak", "KL & Selangor"],
-          admin: { width: "50%" },
+          admin: { width: "50%", description: "e.g. Sarawak or KL & Selangor. Shown on the Contact page." },
         },
       ],
     },

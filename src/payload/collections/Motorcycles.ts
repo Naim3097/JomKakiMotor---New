@@ -64,10 +64,12 @@ export const Motorcycles: CollectionConfig = {
               fields: [
                 {
                   name: "type",
-                  type: "select",
+                  type: "text",
                   required: true,
-                  options: ["Underbone", "Scooter", "Cafe Racer", "Mini-sport", "Sport", "Naked"],
-                  admin: { width: "34%" },
+                  admin: {
+                    width: "34%",
+                    description: "e.g. Underbone, Scooter, Sport. The Type filter matches this word.",
+                  },
                 },
                 { name: "cc", type: "number", required: true, admin: { width: "33%" } },
                 { name: "year", type: "number", required: true, admin: { width: "33%" } },
