@@ -43,7 +43,7 @@ export default async function MotorcyclesPage(props: PageProps<"/[lang]/motorcyc
   const items: ListingItem[] = bikes.map((m) => ({
     id: m.slug,
     bike: m,
-    price: m.price,
+    priceOrder: m.priceRank,
     arrival: m.arrival,
     facetValues: facetValues(m),
   }));

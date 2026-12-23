@@ -51,7 +51,7 @@ export default async function RiderGearPage(props: PageProps<"/[lang]/rider-gear
       image: g.image,
       availability: g.availability,
     },
-    price: g.price,
+    priceOrder: g.price,
     arrival: g.arrival,
     facetValues: facetValues(g),
   }));

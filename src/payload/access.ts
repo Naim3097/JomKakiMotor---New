@@ -16,6 +16,9 @@ export const isAdminField: FieldAccess = ({ req: { user } }) =>
 
 export const isLoggedIn: Access = ({ req: { user } }) => Boolean(user);
 
+/** Hides one field from the public API; the admin still shows it. */
+export const isLoggedInField: FieldAccess = ({ req: { user } }) => Boolean(user);
+
 export const isAdminOrSelf: Access = ({ req: { user } }) => {
   if (!user) return false;
   if ((user as WithRole)?.role === "admin") return true;

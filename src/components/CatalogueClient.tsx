@@ -23,7 +23,8 @@ export interface ListingItem {
   };
   /** All filterable dimensions precomputed to strings by the server page */
   facetValues: Record<string, string>;
-  price: number;
+  /** What "sort by price" compares: the price, or a motorcycle's price rank */
+  priceOrder: number;
   arrival: string;
 }
 
@@ -110,9 +111,9 @@ export default function CatalogueClient({
   );
   const filtered =
     sort === "price-asc"
-      ? [...matching].sort((a, b) => a.price - b.price)
+      ? [...matching].sort((a, b) => a.priceOrder - b.priceOrder)
       : sort === "price-desc"
-        ? [...matching].sort((a, b) => b.price - a.price)
+        ? [...matching].sort((a, b) => b.priceOrder - a.priceOrder)
         : [...matching].sort((a, b) => b.arrival.localeCompare(a.arrival));
 
   /**

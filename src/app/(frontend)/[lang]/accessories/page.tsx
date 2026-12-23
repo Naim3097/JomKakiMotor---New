@@ -53,7 +53,7 @@ export default async function AccessoriesPage(props: PageProps<"/[lang]/accessor
       image: a.image,
       availability: a.availability,
     },
-    price: a.price,
+    priceOrder: a.price,
     arrival: a.arrival,
     facetValues: facetValues(a),
   }));

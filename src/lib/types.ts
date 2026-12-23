@@ -13,10 +13,11 @@ export interface Motorcycle {
   type: MotorcycleType;
   cc: number;
   /**
-   * Retail price. R4: the client no longer publishes motorcycle prices, so
-   * this is kept for sorting and internal reference but never rendered.
+   * Position in the range from cheapest (0) up, for "sort by price". The
+   * price itself is not published (R4) and must not be added here: this
+   * object is sent to the browser, where anyone can read it in the source.
    */
-  price: number;
+  priceRank: number;
   deposit: number;
   /** Instalment band as published, e.g. "3++" meaning the RM300s (R4) */
   monthly: string;

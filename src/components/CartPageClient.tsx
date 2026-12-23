@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { LinkButton } from "./Button";
-import { describeOptions, useCart } from "./CartContext";
+import { describeOptions, lineTotal, useCart } from "./CartContext";
 import WaButton from "./WaButton";
 import { TrashIcon } from "./icons";
 import { SITE_URL } from "@/lib/config";
@@ -54,12 +54,11 @@ export default function CartPageClient({ validPaths }: { validPaths: string[] })
   const orderLines = inStock
     .map((i) => {
       const opts = describeOptions(i.options, dict.catalogue.enquiry.options);
-      const amount = i.monthly ? fmt(t.order.monthly, { amount: i.monthly }) : rm(i.price * i.qty);
+      const amount = i.monthly ? fmt(t.order.monthly, { amount: i.monthly }) : rm(lineTotal(i));
       return `• ${i.name}${opts ? ` (${opts})` : ""} × ${i.qty} — ${amount}`;
     })
     .join("\n");
-  // Financed lines have no cash amount, so they count as zero here
-  const total = inStock.reduce((sum, i) => sum + (i.monthly ? 0 : i.price * i.qty), 0);
+  const total = inStock.reduce((sum, i) => sum + lineTotal(i), 0);
   const message = `${t.order.intro}\n${orderLines}\n\n${fmt(t.order.total, {
     total: rm(total),
   })}\n${SITE_URL}${href("/cart")}`;
@@ -91,7 +90,7 @@ export default function CartPageClient({ validPaths }: { validPaths: string[] })
                 {opts && <p className="mt-0.5 text-xs text-muted">{opts}</p>}
                 {available ? (
                   <p className="mt-0.5 text-sm font-semibold text-brand">
-                    {item.monthly ? fmt(t.fromMonthly, { amount: item.monthly }) : rm(item.price)}
+                    {item.monthly ? fmt(t.fromMonthly, { amount: item.monthly }) : rm(item.price ?? 0)}
                   </p>
                 ) : (
                   <p className="mt-0.5 text-sm font-semibold text-muted">
@@ -119,7 +118,7 @@ export default function CartPageClient({ validPaths }: { validPaths: string[] })
                 </button>
               </div>
               <p className="w-24 text-right text-[15px] font-semibold text-ink">
-                {item.monthly || !available ? "—" : rm(item.price * item.qty)}
+                {item.monthly || !available ? "—" : rm(lineTotal(item))}
               </p>
               <button
                 type="button"

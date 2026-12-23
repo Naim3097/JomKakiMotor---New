@@ -26,7 +26,8 @@ export interface DetailProps {
   thumb: ThumbKind;
   brand: string;
   name: string;
-  price: number;
+  /** Left out for motorcycles, whose price is not published (R4) */
+  price?: number;
   availability: Availability;
   /** Per-variant stock when the CMS tracks it; drives the variant status line */
   stock?: StockRow[];
@@ -64,8 +65,8 @@ export interface DetailProps {
     href: string;
     name: string;
     brand: string;
-    price: number;
-    /** Instalment band for a motorcycle, which publishes no price (R4) */
+    /** Left out for motorcycles, which carry `monthly` instead (R4) */
+    price?: number;
     monthly?: string;
     thumb: ThumbKind;
     image?: string;
@@ -126,7 +127,7 @@ export default async function ProductDetail(p: DetailProps) {
                   </>
                 ) : (
                   <p className="font-display text-3xl font-semibold tracking-[-0.02em] text-ink">
-                    {rm(p.price)}
+                    {p.price !== undefined && rm(p.price)}
                   </p>
                 )}
               </div>
@@ -267,7 +268,7 @@ export default async function ProductDetail(p: DetailProps) {
                         (R4 slide 24); this row still showed cash figures
                         until the client flagged it at R5 slide 9. */}
                     <p className="mt-1 text-[15px] font-semibold text-ink">
-                      {r.monthly ? fmt(t.relatedMonthly, { monthly: r.monthly }) : rm(r.price)}
+                      {r.monthly ? fmt(t.relatedMonthly, { monthly: r.monthly }) : r.price !== undefined && rm(r.price)}
                     </p>
                   </div>
                 </Link>
@@ -289,8 +290,7 @@ export default async function ProductDetail(p: DetailProps) {
         data={productSchema({
           name: p.name,
           description: p.description[0] ?? "",
-          // Vehicles publish no price (R4), so none goes into structured data
-          price: p.isVehicle ? undefined : p.price,
+          price: p.price,
           path: localePath(lang, p.path),
           brand: p.brand,
           availability: p.availability,

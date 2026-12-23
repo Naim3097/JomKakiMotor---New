@@ -156,7 +156,7 @@ const dateOnly = (iso: string) =>
 
 /* ---------- catalogue ---------- */
 
-function toMotorcycle(d: CmsMotorcycle): Motorcycle {
+function toMotorcycle(d: CmsMotorcycle, priceRank: number): Motorcycle {
   const partners = (d.financingPartners ?? []).map(nameOf).filter(Boolean);
   return {
     slug: d.slug,
@@ -164,7 +164,7 @@ function toMotorcycle(d: CmsMotorcycle): Motorcycle {
     model: d.model,
     type: d.type,
     cc: d.cc,
-    price: d.price ?? 0,
+    priceRank,
     deposit: d.deposit ?? 0,
     monthly: d.monthly,
     year: d.year,
@@ -198,7 +198,9 @@ function toProductBase(d: CmsRiderGear | CmsAccessory) {
   };
 }
 
-export const getMotorcycles = cached("motorcycles", [TAGS.motorcycles, TAGS.brands, TAGS["financing-partners"], TAGS.media, TAGS.branches], async (locale: Locale = "en") => {
+// The key is versioned because cached entries outlive a deploy: under the old
+// "motorcycles" key, bikes cached with their price would still be served.
+export const getMotorcycles = cached("motorcycles-v2", [TAGS.motorcycles, TAGS.brands, TAGS["financing-partners"], TAGS.media, TAGS.branches], async (locale: Locale = "en") => {
   const { docs } = await (await payload()).find({
     collection: "motorcycles",
     where: published,
@@ -207,7 +209,9 @@ export const getMotorcycles = cached("motorcycles", [TAGS.motorcycles, TAGS.bran
     depth: 2,
     locale,
   });
-  return docs.map(toMotorcycle);
+  // Equal prices share a rank, so sorting treats them as the tie they are
+  const prices = [...new Set(docs.map((d) => d.price ?? 0))].sort((a, b) => a - b);
+  return docs.map((d) => toMotorcycle(d, prices.indexOf(d.price ?? 0)));
 });
 
 export const getRiderGear = cached("rider-gear", [TAGS["rider-gear"], TAGS.brands, TAGS.media, TAGS.branches], async (locale: Locale = "en") => {

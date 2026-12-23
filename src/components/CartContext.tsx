@@ -19,7 +19,8 @@ export interface CartItem {
   id: string;
   name: string;
   brand: string;
-  price: number;
+  /** Left out for motorcycles, whose price is not published (R4) */
+  price?: number;
   /** Product page, so the cart can link back */
   href: string;
   /**
@@ -48,6 +49,11 @@ interface CartApi {
   setQty: (key: string, qty: number) => void;
   remove: (key: string) => void;
   clear: () => void;
+}
+
+/** Cash amount of a line. Financed lines have none, so they count as zero. */
+export function lineTotal(item: CartItem): number {
+  return item.monthly ? 0 : (item.price ?? 0) * item.qty;
 }
 
 /** Stable line key so "Black / L" and "Black / XL" don't merge. */
@@ -95,7 +101,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const stored: CartItem[] = JSON.parse(raw);
         // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time hydration from persisted storage
         setItems(
-          stored.map((i) => ({ ...i, key: i.key ?? variantKey(i.id, i.options) }))
+          stored.map(({ price, ...i }) => ({
+            ...i,
+            // Carts saved earlier hold the motorcycle's price; drop it
+            ...(i.monthly ? {} : { price }),
+            key: i.key ?? variantKey(i.id, i.options),
+          }))
         );
       }
     } catch {
@@ -140,7 +151,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<CartApi>(() => {
     const count = items.reduce((n, i) => n + i.qty, 0);
-    const subtotal = items.reduce((n, i) => n + (i.monthly ? 0 : i.price * i.qty), 0);
+    const subtotal = items.reduce((n, i) => n + lineTotal(i), 0);
     return { items, count, subtotal, add, setQty, remove, clear };
   }, [items, add, setQty, remove, clear]);
 

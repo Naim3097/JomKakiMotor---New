@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { revalidateCollection } from "../revalidate";
-import { isLoggedIn, publishedOrLoggedIn } from "../access";
+import { isLoggedIn, isLoggedInField, publishedOrLoggedIn } from "../access";
 import {
   arrivalField,
   availabilityField,
@@ -96,6 +96,8 @@ export const Motorcycles: CollectionConfig = {
                 {
                   name: "price",
                   type: "number",
+                  // Keeps it out of the public REST and GraphQL APIs
+                  access: { read: isLoggedInField },
                   admin: {
                     width: "33%",
                     description: "Internal only — never shown on the site. Used for sorting.",

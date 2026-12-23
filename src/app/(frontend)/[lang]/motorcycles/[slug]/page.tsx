@@ -53,7 +53,6 @@ export default async function MotorcyclePage(props: PageProps<"/[lang]/motorcycl
       href: `/motorcycles/${m.slug}`,
       name: `${m.brand} ${m.model}`,
       brand: m.brand,
-      price: m.price,
       monthly: m.monthly,
       thumb: "bike" as const,
       image: m.image,
@@ -68,7 +67,6 @@ export default async function MotorcyclePage(props: PageProps<"/[lang]/motorcycl
       thumb="bike"
       brand={bike.brand}
       name={`${bike.brand} ${bike.model}`}
-      price={bike.price}
       deposit={bike.deposit}
       monthly={bike.monthly}
       availability={bike.availability}

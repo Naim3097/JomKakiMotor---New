@@ -64,7 +64,6 @@ export function BikeCard({
             id: bike.slug,
             name: `${bike.brand} ${bike.model}`,
             brand: bike.brand,
-            price: bike.price,
             href: `/motorcycles/${bike.slug}`,
             monthly: bike.monthly,
           }}
